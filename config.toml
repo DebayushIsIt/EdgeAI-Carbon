@@ -47,9 +47,11 @@ host_env = "PHONE_HOST"     # set by scripts/find_phone.py; the IP changes on th
 port = 8000
 rtt_ms = 82                 # measured 2026-11-16: e2e - service, p50 of 100, 113 KB upload over hotspot
                             #   (bare ping is only 23 ms; the upload + HTTP is the rest). measurements/edge1_*_t2_*.json
-p_idle_w = 0.8              # ⚑ phone idle, screen off. Needs Termux:API (battery current) or a USB meter
-p_active_w = 3.5            # ⚑ CPU busy with inference
-k = 1.25                    # ⚑ wall-plug factor (charger ~80% efficient)
+p_idle_w = 0.5              # measured 2026-11-16, battery V*I via Termux:API, unplugged, server idle (0.42-0.75 W)
+p_active_w = 3.2            # fitted to measured battery energy per inference (scripts/measure_power.py):
+                            #   mobilenetv2 0.166 J (model gives 0.162), yolov8n_640 0.368 J (model 0.394)
+                            #   includes decode, HTTP and Wi-Fi rx, i.e. the real marginal cost of a request
+k = 1.25                    # ⚑ wall-plug factor (charger ~80% efficient): battery J -> grid J. Needs a USB meter
 network_kwh_per_gb = 0.0    # ⚑ local hotspot hop only, no WAN; not yet estimated
 # Server runs with THREADS=2: fastest on SM7125 (2 big cores). 4 and 6 threads were slower.
 
