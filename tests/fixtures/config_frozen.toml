@@ -1,0 +1,157 @@
+# FROZEN copy of config.toml for unit tests (2026-11-16). Do NOT update with measured values:
+# TC1-TC10 test the decision logic on fixed inputs. Real values go in /config.toml.
+
+# EdgeAI Carbon: every model parameter lives here, nowhere else.
+#
+# ⚑ marks an ESTIMATE. Replace it with a measured value and note how it was
+# measured (runtime, precision, model, date). Service-time entries carry
+# `measured = false` until then, so the code and logs can tell them apart.
+#
+# Units: power W, time ms, energy J, carbon intensity gCO2/kWh, carbon µg/inference.
+
+[scheduler]
+latency_headroom = 0.9      # keep nodes with L <= 0.9 x latency_limit
+hysteresis = 0.05           # keep last node if within 5% of the best G
+ewma_alpha = 0.2            # weight of the newest service-time / RTT sample
+
+[network]
+origin_zone = "IN-SO"       # grid where requests start (the client); CI_path = (CI_origin + CI_node) / 2
+wan_kwh_per_gb = 0.002      # ⚑ published estimate; very uncertain, swept in the sensitivity analysis
+
+[carbon]
+cache_ttl_s = 300           # Electricity Maps value is reused for 5 min
+
+[carbon.default_ci]         # ⚑ static fallback, used only if the API has never answered. Verify zone keys via /v3/zones.
+"IN-SO" = 630
+"IN-WE" = 660
+"US-MIDA-PJM" = 390
+"SE-SE3" = 35
+
+[models.mobilenetv2]
+request_kb = 120            # ⚑ image upload + response
+
+[models.yolov8n_640]
+request_kb = 120            # ⚑ same image; heavier model
+
+
+# ---------------------------------------------------------------- nodes
+# k = PUE for cloud nodes, wall-plug factor (charger loss) for the phone.
+# network_kwh_per_gb: omit to use the WAN value above.
+
+[nodes.edge1]               # Redmi Note 9 Pro, Debian in Termux
+kind = "edge"
+zone = "IN-SO"
+transport = "http"
+host_env = "PHONE_HOST"     # set by scripts/find_phone.py; the IP changes on the hotspot
+port = 8000
+rtt_ms = 23                 # measured 2026-11-16, ping over hotspot, avg of 20 (range 9-52)
+p_idle_w = 0.8              # ⚑ phone idle, screen off
+p_active_w = 3.5            # ⚑ CPU busy with inference
+k = 1.25                    # ⚑ wall-plug factor (charger ~80% efficient)
+network_kwh_per_gb = 0.0    # ⚑ local hotspot hop only, no WAN; not yet estimated
+
+[nodes.edge1.models.mobilenetv2]
+service_ms = 80             # ⚑
+runtime = "onnxruntime"
+precision = "fp32"
+measured = false
+
+[nodes.edge1.models.yolov8n_640]
+service_ms = 600            # ⚑
+runtime = "ncnn"
+precision = "fp32"
+measured = false
+
+[nodes.edge2]               # Docker on the laptop, CPU-limited to match the phone, phone's power profile
+kind = "edge"
+zone = "IN-SO"
+transport = "http"
+host = "127.0.0.1"
+port = 8001
+rtt_ms = 2                  # ⚑ local Docker bridge
+p_idle_w = 0.8              # ⚑ copied from edge1
+p_active_w = 3.5            # ⚑ copied from edge1
+k = 1.25                    # ⚑ copied from edge1
+network_kwh_per_gb = 0.0    # ⚑ same machine as the scheduler
+
+[nodes.edge2.models.mobilenetv2]
+service_ms = 80             # ⚑ should match edge1 once CPU limits are tuned
+runtime = "onnxruntime"
+precision = "fp32"
+measured = false
+
+[nodes.edge2.models.yolov8n_640]
+service_ms = 600            # ⚑
+runtime = "ncnn"
+precision = "fp32"
+measured = false
+
+# Cloud VM: 2 vCPU, Cloud Carbon Footprint coefficients 0.74 / 3.5 W per vCPU.
+[nodes.mumbai]
+kind = "cloud"
+zone = "IN-WE"
+transport = "http"
+host = "127.0.0.1"
+port = 8101
+rtt_ms = 30                 # ⚑ emulated with tc netem
+p_idle_w = 1.48             # ⚑
+p_active_w = 7.0            # ⚑
+k = 1.135                   # ⚑ PUE
+
+[nodes.mumbai.models.mobilenetv2]
+service_ms = 28             # ⚑
+runtime = "onnxruntime"
+precision = "fp32"
+measured = false
+
+[nodes.mumbai.models.yolov8n_640]
+service_ms = 90             # ⚑
+runtime = "onnxruntime"
+precision = "fp32"
+measured = false
+
+[nodes.us_east_1]
+kind = "cloud"
+zone = "US-MIDA-PJM"
+transport = "http"
+host = "127.0.0.1"
+port = 8102
+rtt_ms = 270                # ⚑ emulated with tc netem
+p_idle_w = 1.48             # ⚑
+p_active_w = 7.0            # ⚑
+k = 1.135                   # ⚑ PUE
+
+[nodes.us_east_1.models.mobilenetv2]
+service_ms = 28             # ⚑
+runtime = "onnxruntime"
+precision = "fp32"
+measured = false
+
+[nodes.us_east_1.models.yolov8n_640]
+service_ms = 90             # ⚑
+runtime = "onnxruntime"
+precision = "fp32"
+measured = false
+
+[nodes.stockholm]
+kind = "cloud"
+zone = "SE-SE3"
+transport = "http"
+host = "127.0.0.1"
+port = 8103
+rtt_ms = 190                # ⚑ emulated with tc netem
+p_idle_w = 1.48             # ⚑
+p_active_w = 7.0            # ⚑
+k = 1.135                   # ⚑ PUE
+
+[nodes.stockholm.models.mobilenetv2]
+service_ms = 28             # ⚑
+runtime = "onnxruntime"
+precision = "fp32"
+measured = false
+
+[nodes.stockholm.models.yolov8n_640]
+service_ms = 90             # ⚑
+runtime = "onnxruntime"
+precision = "fp32"
+measured = false
