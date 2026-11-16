@@ -27,8 +27,12 @@ cache_ttl_s = 300           # Electricity Maps value is reused for 5 min
 [models.mobilenetv2]
 request_kb = 120            # ⚑ image upload + response
 
+[models.yolov8n_320]
+request_kb = 120            # ⚑ same image; lighter YOLO
+
 [models.yolov8n_640]
 request_kb = 120            # ⚑ same image; heavier model
+# Bench image tests/fixtures/sample.jpg is 113 KB (640x480 JPEG q90); real request sizes still ⚑.
 
 
 # ---------------------------------------------------------------- nodes
@@ -41,23 +45,31 @@ zone = "IN-SO"
 transport = "http"
 host_env = "PHONE_HOST"     # set by scripts/find_phone.py; the IP changes on the hotspot
 port = 8000
-rtt_ms = 23                 # measured 2026-11-16, ping over hotspot, avg of 20 (range 9-52)
-p_idle_w = 0.8              # ⚑ phone idle, screen off
+rtt_ms = 82                 # measured 2026-11-16: e2e - service, p50 of 100, 113 KB upload over hotspot
+                            #   (bare ping is only 23 ms; the upload + HTTP is the rest). measurements/edge1_*_t2_*.json
+p_idle_w = 0.8              # ⚑ phone idle, screen off. Needs Termux:API (battery current) or a USB meter
 p_active_w = 3.5            # ⚑ CPU busy with inference
 k = 1.25                    # ⚑ wall-plug factor (charger ~80% efficient)
 network_kwh_per_gb = 0.0    # ⚑ local hotspot hop only, no WAN; not yet estimated
+# Server runs with THREADS=2: fastest on SM7125 (2 big cores). 4 and 6 threads were slower.
 
 [nodes.edge1.models.mobilenetv2]
-service_ms = 80             # ⚑
+service_ms = 60             # measured 2026-11-16, p50 of 100 (mean 60.3, p95 69.9); model call alone 41 ms
 runtime = "onnxruntime"
 precision = "fp32"
-measured = false
+measured = true
 
-[nodes.edge1.models.yolov8n_640]
-service_ms = 600            # ⚑
+[nodes.edge1.models.yolov8n_320]
+service_ms = 79             # measured 2026-11-16, p50 of 100 (mean 78.4, p95 87.6)
 runtime = "ncnn"
 precision = "fp32"
-measured = false
+measured = true
+
+[nodes.edge1.models.yolov8n_640]
+service_ms = 146            # measured 2026-11-16, p50 of 100 (mean 148.7, p95 158.7)
+runtime = "ncnn"
+precision = "fp32"
+measured = true
 
 [nodes.edge2]               # Docker on the laptop, CPU-limited to match the phone, phone's power profile
 kind = "edge"
