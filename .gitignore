@@ -4,3 +4,6 @@ __pycache__/
 *.db
 models/
 run_docker_nodes.log
+data/
+*.db-wal
+*.db-shm
