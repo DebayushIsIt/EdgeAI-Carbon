@@ -1,2 +1,5 @@
+fastapi
+httpx
 python-dotenv
 pytest
+uvicorn

@@ -10,6 +10,10 @@
 latency_headroom = 0.9      # keep nodes with L <= 0.9 x latency_limit
 hysteresis = 0.05           # keep last node if within 5% of the best G
 ewma_alpha = 0.2            # weight of the newest service-time / RTT sample
+health_interval_s = 3       # GET /health on every node this often; a failed check marks the node down
+health_timeout_s = 2
+request_timeout_s = 30      # one dispatch to a node
+db_path = "data/scheduler.db"   # SQLite decision log (relative to the repo root; gitignored)
 
 [network]
 origin_zone = "IN-SO"       # grid where requests start (the client); CI_path = (CI_origin + CI_node) / 2

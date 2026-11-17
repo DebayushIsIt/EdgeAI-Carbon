@@ -46,6 +46,10 @@ class Settings:
     default_ci: dict[str, float]
     request_kb: dict[str, float]    # per model
     nodes: dict[str, NodeSpec] = field(default_factory=dict)
+    health_interval_s: float = 3.0
+    health_timeout_s: float = 2.0
+    request_timeout_s: float = 30.0
+    db_path: Path = DEFAULT_CONFIG.parent / "data" / "scheduler.db"
 
     def network_kwh_per_gb(self, node: NodeSpec) -> float:
         return self.wan_kwh_per_gb if node.network_kwh_per_gb is None else node.network_kwh_per_gb
@@ -93,4 +97,8 @@ def load_settings(path: Path | str = DEFAULT_CONFIG) -> Settings:
         default_ci={z: float(v) for z, v in raw["carbon"]["default_ci"].items()},
         request_kb={m: float(v["request_kb"]) for m, v in raw["models"].items()},
         nodes=nodes,
+        health_interval_s=float(s.get("health_interval_s", 3)),
+        health_timeout_s=float(s.get("health_timeout_s", 2)),
+        request_timeout_s=float(s.get("request_timeout_s", 30)),
+        db_path=DEFAULT_CONFIG.parent / s.get("db_path", "data/scheduler.db"),
     )
