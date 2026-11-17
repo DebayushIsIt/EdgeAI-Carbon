@@ -56,3 +56,55 @@ def static_fetcher(values: dict[str, float]) -> Fetcher:
     def fetch(zone: str) -> float:
         return values[zone]
     return fetch
+
+
+# ---------------------------------------------------------------- Electricity Maps
+
+EM_API_URL = "https://api.electricitymap.org/v3"
+EM_KEY_ENV = "ELECTRICITY_MAPS_API_KEY"
+
+
+def electricity_maps_fetcher(
+    api_key: str,
+    base_url: str = EM_API_URL,
+    timeout_s: float = 5.0,
+    opener: Callable | None = None,
+) -> Fetcher:
+    """Live grid intensity from Electricity Maps (v3 `carbon-intensity/latest`).
+
+    Returns gCO2eq/kWh for a zone key such as "SE-SE3". Raises on any problem
+    (network, HTTP error, bad key, zone not in the plan, missing value), so the
+    provider falls back to the last known value or the static default.
+    `opener` replaces urllib.request.urlopen in tests.
+    """
+    import json
+    import urllib.parse
+    import urllib.request
+
+    open_url = opener or urllib.request.urlopen
+
+    def fetch(zone: str) -> float:
+        url = f"{base_url}/carbon-intensity/latest?{urllib.parse.urlencode({'zone': zone})}"
+        req = urllib.request.Request(url, headers={"auth-token": api_key})
+        with open_url(req, timeout=timeout_s) as r:
+            data = json.loads(r.read())
+        value = data.get("carbonIntensity")
+        if value is None:
+            raise ValueError(f"Electricity Maps returned no carbonIntensity for {zone}: {data}")
+        return float(value)
+
+    return fetch
+
+
+def make_provider(settings, api_key: str | None = None) -> CarbonIntensityProvider:
+    """Provider for the running scheduler: live Electricity Maps when a key is set
+    (ELECTRICITY_MAPS_API_KEY in .env), otherwise the static defaults only."""
+    import os
+
+    key = api_key if api_key is not None else os.environ.get(EM_KEY_ENV, "").strip()
+    if key:
+        fetch = electricity_maps_fetcher(key)
+    else:
+        def fetch(zone: str) -> float:
+            raise RuntimeError(f"{EM_KEY_ENV} not set; using static defaults")
+    return CarbonIntensityProvider(fetch, settings.default_ci, settings.cache_ttl_s)
