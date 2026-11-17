@@ -1,0 +1,8 @@
+# Node server (node/server.py) dependencies, pinned to the phone's `edge` venv
+# (checked 2026-11-18) so every node runs the same runtimes and versions.
+onnxruntime==1.31.1
+ncnn==1.0.20261020
+numpy==2.5.4
+opencv-python-headless==5.0.0.93
+fastapi==0.163.1
+uvicorn==0.54.0

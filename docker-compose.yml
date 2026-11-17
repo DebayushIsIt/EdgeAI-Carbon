@@ -1,0 +1,57 @@
+# Emulated nodes on the laptop. Edge 1 is the real phone and is not here.
+#   docker compose up -d --build      start all four
+#   docker compose up -d edge2        restart one after changing it
+# Models: copy the phone's ~/models into ./models (git-ignored).
+# Ports and delays must match config.toml (rtt_ms, port).
+
+x-node: &node
+  build: .
+  image: edgeai-node
+  restart: unless-stopped
+  volumes:
+    - ./models:/models:ro
+  environment: &env
+    THREADS: "2"
+
+services:
+  edge2:                       # CPU-limited to match the phone's measured service time
+    <<: *node
+    container_name: edgeai-edge2
+    ports: ["8001:8000"]
+    cpus: 1.0                  # tuned against edge1, see config.toml [nodes.edge2]
+    environment:
+      <<: *env
+      NODE_NAME: edge2
+
+  mumbai:                      # 2 vCPU cloud VM, IN-WE
+    <<: *node
+    container_name: edgeai-mumbai
+    ports: ["8101:8000"]
+    cpus: 2
+    cap_add: [NET_ADMIN]
+    environment:
+      <<: *env
+      NODE_NAME: mumbai
+      NETEM_DELAY_MS: "30"
+
+  us_east_1:                   # 2 vCPU cloud VM, US-MIDA-PJM
+    <<: *node
+    container_name: edgeai-us-east-1
+    ports: ["8102:8000"]
+    cpus: 2
+    cap_add: [NET_ADMIN]
+    environment:
+      <<: *env
+      NODE_NAME: us_east_1
+      NETEM_DELAY_MS: "270"
+
+  stockholm:                   # 2 vCPU cloud VM, SE-SE3
+    <<: *node
+    container_name: edgeai-stockholm
+    ports: ["8103:8000"]
+    cpus: 2
+    cap_add: [NET_ADMIN]
+    environment:
+      <<: *env
+      NODE_NAME: stockholm
+      NETEM_DELAY_MS: "190"
