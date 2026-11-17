@@ -18,7 +18,11 @@ services:
     <<: *node
     container_name: edgeai-edge2
     ports: ["8001:8000"]
-    cpus: 1.0                  # tuned against edge1, see config.toml [nodes.edge2]
+    # CPU limit = cpu_quota / cpu_period, tuned with scripts/tune_edge2.py so the
+    # service time matches edge1. A 10 ms period (not Docker's 100 ms default)
+    # throttles evenly within one inference instead of stalling it.
+    cpu_period: 10000
+    cpu_quota: 5000
     environment:
       <<: *env
       NODE_NAME: edge2
