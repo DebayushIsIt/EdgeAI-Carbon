@@ -49,8 +49,13 @@ zone = "IN-SO"
 transport = "http"
 host_env = "PHONE_HOST"     # set by scripts/find_phone.py; the IP changes on the hotspot
 port = 8000
-rtt_ms = 82                 # measured 2026-11-16: e2e - service, p50 of 100, 113 KB upload over hotspot
-                            #   (bare ping is only 23 ms; the upload + HTTP is the rest). measurements/edge1_*_t2_*.json
+rtt_ms = 37                 # measured 2026-11-18 from the scheduler laptop: e2e - service, p50, 113 KB upload
+                            #   over hotspot, REUSED connection (as the scheduler's httpx client), 1 s idle
+                            #   between requests: mobilenetv2 36.5, yolov8n_640 40.0 ms.
+                            #   Back-to-back requests: 24-28 ms. Old method (new connection per request,
+                            #   2026-11-16 value 82): 75-83 ms. measurements/edge1_*_20261118_19*.json
+                            # Service time depends on load (CPU clock): back-to-back mobilenetv2 runs 30 ms,
+                            #   with 1 s gaps 61 ms. Values below are the gap (typical bursty) case.
 p_idle_w = 0.5              # measured 2026-11-16, battery V*I via Termux:API, unplugged, server idle (0.42-0.75 W)
 p_active_w = 3.2            # fitted to measured battery energy per inference (scripts/measure_power.py):
                             #   mobilenetv2 0.166 J (model gives 0.162), yolov8n_640 0.368 J (model 0.394)
