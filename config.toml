@@ -10,6 +10,8 @@
 latency_headroom = 0.9      # keep nodes with L <= 0.9 x latency_limit
 hysteresis = 0.05           # keep last node if within 5% of the best G
 ewma_alpha = 0.2            # weight of the newest service-time / RTT sample
+estimate_half_life_s = 20   # a node not heard from for estimate_grace_s: its learned RTT / service time
+estimate_grace_s = 5        #   relaxes toward the measured baseline below, the gap halving every 20 s
 health_interval_s = 3       # GET /health on every node this often; a failed check marks the node down
 health_timeout_s = 2
 request_timeout_s = 30      # one dispatch to a node

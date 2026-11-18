@@ -11,7 +11,7 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 
 - **Debayush:** finish PR #2 (`node-wait-ms`): re-tune edge2 (planned: `THREADS=1`, then `scripts/tune_edge2.py` with 1 s gaps) and commit the result to `docker-compose.yml` and `config.toml` with a TEAM_LOG entry. The 0.13 CPU limit your containers run now exists only on your laptop; GitHub still says 0.22. Until then, edge2 YOLO takes ~10 s, so Suryansh runs YOLO tests without edge2.
 - **Suryansh:** review and merge PR #2 once the re-tune is in. The phone already runs PR #2's `server.py` (deployed from the branch on 2026-11-18); redeploy from main after the merge.
-- **Suryansh:** fix the stuck estimates for unused nodes (2026-11-18 live evaluation, finding 1): nodes that stop being chosen keep the worst RTT they ever saw. Plan: let the health check measure RTT too, and/or decay estimates toward the configured value when a node hasn't been used for a while.
+- **Suryansh:** live check of the stale-estimate fix (burst, 1 min idle, burst again; Stockholm should take the second spill).
 - **Suryansh:** model the shared network link in bursts (same evaluation, finding 2). The latency model counts the node's CPU queue but not uploads competing for one Wi-Fi link. Plan: count in-flight bytes per link (all of Debayush's nodes share one) and add a bandwidth term. Could also be presented as a stated limitation.
 - **Suryansh:** YOLO evaluation after the edge2 re-tune.
 - **Debayush:** finish live carbon data end to end on `electricity-maps`, then open a PR (Suryansh reviews):
@@ -21,6 +21,14 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
   4. Never commit the key: `.env` only; `.env.example` gets a placeholder.
 
 ## 2026-11-18
+
+### Suryansh: stale estimates relax toward the measured baseline (fixes finding 1)
+- Problem (live evaluation, finding 1): the scheduler learns only from nodes it dispatches to, so after a burst, unused nodes kept their worst learned RTT forever. Stockholm was stuck at 1169 ms, over a 1 s limit's budget, so later bursts couldn't spill to it.
+- Fix in `scheduler/latency.py` (`NodeState.relax`): when a node hasn't replied for `estimate_grace_s` (5 s), its learned RTT and service times move toward the baseline in `config.toml`, the gap halving every `estimate_half_life_s` (20 s). Never-learned estimates are untouched, and nodes with tasks in flight (queue > 0) don't relax. If the node is still slow, its next replies teach that again.
+- `scheduler/engine.py`: `relax_estimates()` runs before every decision. The Engine takes a `clock` (for tests); `record_rtt` / `record_service` take `now`. New settings `estimate_half_life_s` and `estimate_grace_s` under `[scheduler]` in config.toml.
+- Health checks were considered as an RTT source and rejected: `/health` carries no image, so it measures plain round-trip time, not the upload-heavy `rtt` the model uses. Probe inferences would spend energy (and carbon) on measuring.
+- `tests/test_stale_estimates.py` (6 tests), including a replay of the evaluation failure: after a burst Stockholm is skipped; 60 s later it takes the spill again. A copy without the fix fails that test. 47 tests pass.
+- Debayush: nothing to do. Scheduler-internal; the node API is unchanged.
 
 ### Suryansh: first live evaluation (mobilenetv2, all five nodes, live Electricity Maps)
 - Setup:

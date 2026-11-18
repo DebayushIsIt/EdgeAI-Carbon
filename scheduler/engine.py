@@ -9,6 +9,10 @@
   among the remaining nodes. Only if no node is left does the request fail (TC6: an
   error, never a silently lost task). Every attempt is logged.
 - Health: every health_interval_s each node's GET /health sets healthy up or down.
+- Stale estimates: before each decision, estimates of nodes without a reply for
+  estimate_grace_s relax toward their config.toml baseline (half-life
+  estimate_half_life_s). Without this, a node not chosen after a burst kept its burst
+  RTT forever (live evaluation 2026-11-18: stockholm stuck at 1169 ms).
 - Carbon data: requests never wait for the carbon API. The provider runs in background
   mode; a task checks every carbon_refresh_check_s and fetches zones that are due
   (older than cache_ttl_s and not in their failure back-off) in worker threads.
@@ -44,7 +48,8 @@ class ScheduleError(Exception):
 
 class Engine:
     def __init__(self, settings: Settings, dispatcher: Dispatcher, log: DecisionLog,
-                 fetcher: Fetcher = offline_fetcher) -> None:
+                 fetcher: Fetcher = offline_fetcher, clock=time.monotonic) -> None:
+        self.clock = clock
         self.settings = settings
         self.dispatcher = dispatcher
         self.log = log
@@ -89,6 +94,15 @@ class Engine:
                 await self.refresh_carbon()
             except Exception:           # never let carbon data kill the loop
                 pass
+
+    # ------------------------------------------------------------ stale estimates
+    def relax_estimates(self) -> None:
+        """Let estimates of nodes we haven't heard from drift back to their baseline
+        (latency.NodeState.relax), so a node isn't written off by one bad burst."""
+        now = self.clock()
+        for st in self.states.values():
+            if st.queue == 0:           # a node with tasks still in flight is busy, not stale
+                st.relax(now, self.settings.estimate_half_life_s, self.settings.estimate_grace_s)
 
     # ------------------------------------------------------------ health
     async def check_health(self) -> dict[str, bool]:
@@ -140,6 +154,7 @@ class Engine:
                 rid = self.log.log(status="failed", attempts=attempts, decision_us=decision_us,
                                    error="every node failed this request", **common)
                 raise ScheduleError(503, "every node failed this request", rid)
+            self.relax_estimates()
             candidates = [st for n, st in self.states.items() if n not in excluded]
             t0 = time.perf_counter()
             try:
@@ -178,8 +193,9 @@ class Engine:
                 st.queue -= 1
 
             attempt.outcome = "ok"
-            st.record_service(model, float(res["service_ms"]), s.ewma_alpha)
-            st.record_rtt(float(res["net_ms"]), s.ewma_alpha)
+            now = self.clock()
+            st.record_service(model, float(res["service_ms"]), s.ewma_alpha, now)
+            st.record_rtt(float(res["net_ms"]), s.ewma_alpha, now)
             self.last_choice[model] = d.chosen
             rid = self.log.log(status="ok", attempts=attempts, result=res,
                                decision_us=decision_us, **common)
