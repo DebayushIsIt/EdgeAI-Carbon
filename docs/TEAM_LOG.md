@@ -11,9 +11,16 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 
 - **Debayush:** finish PR #2 (`node-wait-ms`): edge2 re-tune results into `docker-compose.yml` / `config.toml`, then rebuild the Docker nodes from that branch. Your live nodes didn't send `wait_ms` yet as of 2026-11-18 evening.
 - **Suryansh:** review and merge PR #2 once the re-tune is in. Then redeploy the phone: `bash scripts/phone_node.sh deploy` then `start`.
-- **Both:** decide whether `electricity-maps` (live carbon data, no PR yet) gets merged; open a PR if so.
+- **Debayush:** finish live carbon data end to end on `electricity-maps`, then open a PR (Suryansh reviews):
+  1. Bring the branch up to date with current `main`. It's based on an old main; resolve conflicts, keeping main's project notes and TEAM_LOG.
+  2. Wire it into the scheduler. The scheduler still uses `engine.offline_fetcher`. Make `create_app()` in `scheduler/main.py` use the Electricity Maps fetcher when `ELECTRICITY_MAPS_API_KEY` is set, and `offline_fetcher` otherwise. Keep the change in `scheduler/` to that wiring; the cache / stale / default chain in `CarbonIntensityProvider` stays as it is.
+  3. Verify the zone keys in `config.toml` (IN-SO, IN-WE, US-MIDA-PJM, SE-SE3) against `/v3/zones` with `scripts/check_carbon.py`.
+  4. Never commit the key: `.env` only; `.env.example` gets a placeholder.
 
 ## 2026-11-18
+
+### Suryansh: live carbon data assigned to Debayush
+- Decided: Debayush owns Electricity Maps end to end, including the small wiring change in `scheduler/main.py`. That's an agreed exception to "Suryansh owns `scheduler/`". Steps are in the open handoffs.
 
 ### Suryansh: scheduler subtracts wait_ms (pairs with Debayush's PR #2)
 - `scheduler/dispatcher.py`: `net_ms = e2e_ms - service_ms - wait_ms`. A missing `wait_ms` counts as 0, so nodes without PR #2 behave exactly as before.
