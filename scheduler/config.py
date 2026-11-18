@@ -70,7 +70,8 @@ def load_settings(path: Path | str = DEFAULT_CONFIG) -> Settings:
 
     nodes: dict[str, NodeSpec] = {}
     for name, n in raw["nodes"].items():
-        host = os.environ.get(n["host_env"]) if "host_env" in n else n.get("host")
+        # host_env (e.g. PHONE_HOST, NODES_HOST from .env) wins; `host` is the fallback
+        host = (os.environ.get(n["host_env"]) if "host_env" in n else None) or n.get("host")
         nodes[name] = NodeSpec(
             name=name,
             kind=n["kind"],

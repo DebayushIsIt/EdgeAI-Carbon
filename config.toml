@@ -89,7 +89,8 @@ measured = true
 kind = "edge"
 zone = "IN-SO"
 transport = "http"
-host = "127.0.0.1"
+host_env = "NODES_HOST"     # IP of the laptop running the Docker nodes; set by scripts/find_nodes.py
+host = "127.0.0.1"          # used when NODES_HOST is unset (Docker nodes on this laptop)
 port = 8001
 rtt_ms = 56                 # measured 2026-11-18 from the scheduler laptop to Debayush's laptop over shared
                             #   Wi-Fi: e2e - service, p50, reused connection, 1 s gaps. Back-to-back 67,
@@ -124,7 +125,8 @@ measured = true
 kind = "cloud"
 zone = "IN-WE"
 transport = "http"
-host = "127.0.0.1"
+host_env = "NODES_HOST"     # IP of the laptop running the Docker nodes; set by scripts/find_nodes.py
+host = "127.0.0.1"          # used when NODES_HOST is unset (Docker nodes on this laptop)
 port = 8101
 rtt_ms = 184                # measured 2026-11-18 from the scheduler laptop over shared Wi-Fi + netem 30 ms:
                             #   p50, reused connection, 1 s gaps (TCP restarts slow start after idle).
@@ -155,7 +157,8 @@ measured = true
 kind = "cloud"
 zone = "US-MIDA-PJM"
 transport = "http"
-host = "127.0.0.1"
+host_env = "NODES_HOST"     # IP of the laptop running the Docker nodes; set by scripts/find_nodes.py
+host = "127.0.0.1"          # used when NODES_HOST is unset (Docker nodes on this laptop)
 port = 8102
 rtt_ms = 897                # measured 2026-11-18 from the scheduler laptop over shared Wi-Fi + netem 270 ms:
                             #   p50, reused connection, 1 s gaps (TCP restarts slow start after idle).
@@ -186,7 +189,8 @@ measured = true
 kind = "cloud"
 zone = "SE-SE3"
 transport = "http"
-host = "127.0.0.1"
+host_env = "NODES_HOST"     # IP of the laptop running the Docker nodes; set by scripts/find_nodes.py
+host = "127.0.0.1"          # used when NODES_HOST is unset (Docker nodes on this laptop)
 port = 8103
 rtt_ms = 833                # measured 2026-11-18 from the scheduler laptop over shared Wi-Fi + netem 190 ms:
                             #   p50, reused connection, 1 s gaps (TCP restarts slow start after idle).
