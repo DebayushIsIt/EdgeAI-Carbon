@@ -91,8 +91,10 @@ zone = "IN-SO"
 transport = "http"
 host = "127.0.0.1"
 port = 8001
-rtt_ms = 20                 # measured 2026-11-18: e2e - service, p50 of 100 (Docker Desktop port forward,
-                            #   throttled container receiving the 113 KB upload)
+rtt_ms = 56                 # measured 2026-11-18 from the scheduler laptop to Debayush's laptop over shared
+                            #   Wi-Fi: e2e - service, p50, reused connection, 1 s gaps. Back-to-back 67,
+                            #   new connection 108. On his own laptop (localhost) it was 20.
+                            # Service time on his laptop was 68 (gaps) / 88 (back-to-back) ms vs the tuned 60.
 p_idle_w = 0.5              # copied from edge1 (edge2 emulates the phone)
 p_active_w = 3.2            # copied from edge1
 k = 1.25                    # ⚑ copied from edge1
@@ -124,8 +126,9 @@ zone = "IN-WE"
 transport = "http"
 host = "127.0.0.1"
 port = 8101
-rtt_ms = 154                # measured 2026-11-18: e2e - service, p50 of 100, 113 KB upload through
-                            #   tc netem 30 ms (~5.5 round trips: TCP handshake + slow-start upload + reply)
+rtt_ms = 184                # measured 2026-11-18 from the scheduler laptop over shared Wi-Fi + netem 30 ms:
+                            #   p50, reused connection, 1 s gaps (TCP restarts slow start after idle).
+                            #   Back-to-back 65, new connection 191. Old value 154 (new conn, localhost).
 p_idle_w = 1.48             # ⚑
 p_active_w = 7.0            # ⚑
 k = 1.135                   # ⚑ PUE
@@ -154,8 +157,9 @@ zone = "US-MIDA-PJM"
 transport = "http"
 host = "127.0.0.1"
 port = 8102
-rtt_ms = 1354               # measured 2026-11-18: e2e - service, p50 of 100, 113 KB upload through
-                            #   tc netem 270 ms (~5.5 round trips: TCP handshake + slow-start upload + reply)
+rtt_ms = 897                # measured 2026-11-18 from the scheduler laptop over shared Wi-Fi + netem 270 ms:
+                            #   p50, reused connection, 1 s gaps (TCP restarts slow start after idle).
+                            #   Back-to-back 314, new connection 1398. Old value 1354 (new conn, localhost).
 p_idle_w = 1.48             # ⚑
 p_active_w = 7.0            # ⚑
 k = 1.135                   # ⚑ PUE
@@ -184,8 +188,9 @@ zone = "SE-SE3"
 transport = "http"
 host = "127.0.0.1"
 port = 8103
-rtt_ms = 954                # measured 2026-11-18: e2e - service, p50 of 100, 113 KB upload through
-                            #   tc netem 190 ms (~5.5 round trips: TCP handshake + slow-start upload + reply)
+rtt_ms = 833                # measured 2026-11-18 from the scheduler laptop over shared Wi-Fi + netem 190 ms:
+                            #   p50, reused connection, 1 s gaps (TCP restarts slow start after idle).
+                            #   Back-to-back 219, new connection 1013. Old value 954 (new conn, localhost).
 p_idle_w = 1.48             # ⚑
 p_active_w = 7.0            # ⚑
 k = 1.135                   # ⚑ PUE
