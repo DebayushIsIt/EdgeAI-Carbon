@@ -4,9 +4,10 @@
         python -m uvicorn node.server:app --host 0.0.0.0 --port 8000
 
 POST /infer?model=mobilenetv2     body = raw JPEG/PNG bytes
-  -> {label, score, service_ms, infer_ms, model, runtime, precision, threads, node}
+  -> {label, score, service_ms, infer_ms, wait_ms, model, runtime, precision, threads, node}
      service_ms = decode + preprocess + inference + postprocess (what the scheduler's
-     EWMA tracks); infer_ms = the model call alone.
+     EWMA tracks); infer_ms = the model call alone; wait_ms = time from receiving the
+     body to getting the lock (queueing behind other requests).
 GET  /health -> {node, models: {...}, busy}
 
 One inference runs at a time (a lock), so the node behaves as the single-server
@@ -161,16 +162,18 @@ async def infer(request: Request, model: str = "mobilenetv2") -> dict:
     if m is None:
         raise HTTPException(404, f"model {model!r} not loaded on {NODE_NAME}")
     body = await request.body()
-    return await _run_in_thread(m, model, body)
+    arrival = time.perf_counter()   # after the upload: receiving the body is network time, not waiting
+    return await _run_in_thread(m, model, body, arrival)
 
 
-async def _run_in_thread(m, model: str, body: bytes) -> dict:
+async def _run_in_thread(m, model: str, body: bytes, arrival: float) -> dict:
     from starlette.concurrency import run_in_threadpool
-    return await run_in_threadpool(_run, m, model, body)
+    return await run_in_threadpool(_run, m, model, body, arrival)
 
 
-def _run(m, model: str, body: bytes) -> dict:
+def _run(m, model: str, body: bytes, arrival: float) -> dict:
     with _lock:
+        lock_acquired = time.perf_counter()
         t0 = time.perf_counter()
         try:
             x = m.preprocess(decode(body))
@@ -185,6 +188,9 @@ def _run(m, model: str, body: bytes) -> dict:
         **result,
         "service_ms": (t3 - t0) * 1000,
         "infer_ms": (t2 - t1) * 1000,
+        # time between receiving the body and getting the lock (thread pool + lock wait);
+        # the scheduler subtracts it from e2e so queueing is not learned as network time
+        "wait_ms": (lock_acquired - arrival) * 1000,
         "model": model,
         "runtime": m.runtime,
         "precision": m.precision,
