@@ -1,0 +1,66 @@
+# Team log
+
+Shared notes between Suryansh and Debayush.
+**Read this at the start of every session. Add an entry with every change** (see "Team and coordination" in the project notes).
+
+Newest entries first. Each entry gives the date, who made it, what changed, and anything the other person must do.
+
+## Open handoffs
+
+Things waiting on someone. Remove an item, in the same commit, when it's done.
+
+- **Debayush:** reset local main / cloud-nodes / electricity-maps to `origin/*`. History was rewritten on 2026-11-18, and a normal pull brings the old commits back.
+- **Debayush:** add `wait_ms` to `/infer` in `node/server.py`, rebuild the Docker nodes, and re-check edge2's tuning. Use branch `node-wait-ms` with a PR. Details in the 2026-11-18 entry "RTT learning counts queue wait as network time".
+- **Suryansh:** have the scheduler subtract `wait_ms` from `net_ms` (treat a missing value as 0). Files: `scheduler/dispatcher.py`, `scheduler/engine.py`.
+- **Suryansh:** after the `node-wait-ms` PR is merged, redeploy the phone: `bash scripts/phone_node.sh deploy` then `start`.
+- **Both:** decide whether `electricity-maps` (live carbon data, no PR yet) gets merged; open a PR if so.
+
+## 2026-11-18
+
+### Suryansh: coordination files (this log, project-notes sections)
+- Added this log, plus a "Team and coordination" section in the project notes. Every change from now on gets an entry here.
+- Corrected outdated project-notes lines: the Docker nodes are not necessarily on the scheduler's laptop; the RTT figures are re-measured.
+
+### Suryansh: RTT learning counts queue wait as network time (bug, fix split between us)
+- The live burst test (40 concurrent requests across both laptops) showed edge1's learned `rtt_ms` jump from 37 to 754 ms, and edge2's to 1321 ms.
+- Cause: `node/server.py` runs one inference at a time behind a lock. Time spent waiting for the lock isn't in `service_ms`, so the scheduler's `net_ms = e2e_ms - service_ms` includes it. The latency model already counts waiting as `queue * service_ms`, so waiting is counted twice.
+- Fix contract:
+  - The node adds `wait_ms` to the `/infer` JSON: from right after the request body is fully received until the lock is acquired.
+  - The scheduler computes `net_ms = e2e_ms - service_ms - wait_ms`, treating a missing `wait_ms` as 0.
+  - Every other field stays the same.
+- Also seen: under a burst only 19/40 requests met a 1 s limit. The latency model treats `rtt` as fixed, but 40 simultaneous 113 KB uploads share the Wi-Fi. This is a known limitation, not fixed yet.
+
+### Suryansh: NODES_HOST and scripts/find_nodes.py (commit 79841e5)
+- In `config.toml`, the Docker nodes take their address from `NODES_HOST` in `.env`, falling back to `127.0.0.1` when it's unset (all nodes on one laptop).
+- `python scripts/find_nodes.py` scans the hotspot, checks each node by the name its `/health` returns, and writes `NODES_HOST`. Run it after joining a network, together with `scripts/find_phone.py`.
+- Demo plan: a phone hotspot, not Tailscale (college Wi-Fi may isolate clients, and Tailscale would then relay over the internet).
+
+### Suryansh: RTTs re-measured with reused connections (commits 14e50c0, 8b912ed, e7a03eb)
+- `scripts/bench_node.py` used to open a new TCP connection per request (handshake plus slow start each time), which inflated `net_ms` about 3-5x. It now reuses the connection like the scheduler. `--new-connection` gives the old behaviour and `--gap S` adds idle time between requests.
+- **Measure from the laptop that runs the scheduler**, against the node's real address. Measurements against localhost miss the Wi-Fi hop.
+- `rtt_ms` in `config.toml` now uses p50 with a reused connection and 1 s gaps (ms):
+
+  | node | rtt_ms | back-to-back |
+  |---|---|---|
+  | edge1 | 37 | 24 |
+  | edge2 | 56 | 67 |
+  | mumbai | 184 | 65 |
+  | us_east_1 | 897 | 314 |
+  | stockholm | 833 | 219 |
+
+  After 1 s idle, TCP restarts slow start, so the gaps erase most of the gain on high-delay links.
+- Service time depends on load. The phone's mobilenetv2 takes 30 ms back-to-back (the CPU clocks up) and 61 ms with gaps. Throttled edge2 goes the other way: 88 ms back-to-back, 68 ms with gaps.
+
+### Debayush: Docker nodes merged (PR #1)
+- `Dockerfile`, `docker-compose.yml`, `docker/entrypoint.sh` (tc netem), `requirements-node.txt` (pinned to the phone's versions), `scripts/tune_edge2.py` and `scripts/run_docker_nodes.sh`.
+- edge2 is limited to 0.22 CPU with a 10 ms CFS period. It matches the phone for mobilenetv2 only; YOLO runs 1.5-3x slower than on the phone.
+
+## 2026-11-17
+
+### Debayush: live Electricity Maps (branch `electricity-maps`, not merged)
+- `electricity_maps_fetcher()` reads the v3 `carbon-intensity/latest` endpoint, with the key from `.env` (`ELECTRICITY_MAPS_API_KEY`). `make_provider()` uses it when a key is set.
+- Adds `scripts/check_carbon.py` and `tests/test_carbon_provider.py`.
+- The scheduler still uses `engine.offline_fetcher` until this is merged and wired into `create_app`.
+
+### Suryansh: dispatcher, scheduler API, SQLite log (commit 26f953d)
+- `POST /schedule`, `GET /nodes`, retries on another node, a health loop, and the `requests` / `candidates` tables in `data/scheduler.db`.
