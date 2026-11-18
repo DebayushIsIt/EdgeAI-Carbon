@@ -10,8 +10,10 @@ Newest entries first. Each entry gives the date, who made it, what changed, and 
 Things waiting on someone. Remove an item, in the same commit, when it's done.
 
 - **Debayush:** finish PR #2 (`node-wait-ms`): re-tune edge2 (planned: `THREADS=1`, then `scripts/tune_edge2.py` with 1 s gaps) and commit the result to `docker-compose.yml` and `config.toml` with a TEAM_LOG entry. The 0.13 CPU limit your containers run now exists only on your laptop; GitHub still says 0.22. Until then, edge2 YOLO takes ~10 s, so Suryansh runs YOLO tests without edge2.
-- **Suryansh:** review and merge PR #2 once the re-tune is in. Then redeploy the phone: `bash scripts/phone_node.sh deploy` then `start`.
-- **Suryansh:** live evaluation (mobilenetv2 on all five nodes, live Electricity Maps), checking that learned RTTs stay sane now that every node reports `wait_ms`. YOLO runs after the edge2 re-tune.
+- **Suryansh:** review and merge PR #2 once the re-tune is in. The phone already runs PR #2's `server.py` (deployed from the branch on 2026-11-18); redeploy from main after the merge.
+- **Suryansh:** fix the stuck estimates for unused nodes (2026-11-18 live evaluation, finding 1): nodes that stop being chosen keep the worst RTT they ever saw. Plan: let the health check measure RTT too, and/or decay estimates toward the configured value when a node hasn't been used for a while.
+- **Suryansh:** model the shared network link in bursts (same evaluation, finding 2). The latency model counts the node's CPU queue but not uploads competing for one Wi-Fi link. Plan: count in-flight bytes per link (all of Debayush's nodes share one) and add a bandwidth term. Could also be presented as a stated limitation.
+- **Suryansh:** YOLO evaluation after the edge2 re-tune.
 - **Debayush:** finish live carbon data end to end on `electricity-maps`, then open a PR (Suryansh reviews):
   1. Bring the branch up to date with current `main`. `scheduler/carbon_provider.py` changed on main (see the 2026-11-18 provider entry): keep main's `CarbonIntensityProvider` class and add your `electricity_maps_fetcher` / `make_provider` after `static_fetcher`. Keep main's project notes and TEAM_LOG.
   2. Wire it into the scheduler: in `create_app()` (`scheduler/main.py`), pass `fetcher=electricity_maps_fetcher(key)` when `ELECTRICITY_MAPS_API_KEY` is set, and keep `offline_fetcher` otherwise. Pass only the fetcher: the Engine builds its own provider in background mode. Don't use `make_provider()` in the scheduler; it creates an inline provider that fetches inside requests. It's still fine for scripts.
@@ -19,6 +21,28 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
   4. Never commit the key: `.env` only; `.env.example` gets a placeholder.
 
 ## 2026-11-18
+
+### Suryansh: first live evaluation (mobilenetv2, all five nodes, live Electricity Maps)
+- Setup:
+  - Scheduler on Suryansh's laptop, with live carbon from Debayush's unmerged `electricity_maps_fetcher` (loaded from the branch for this run only).
+  - Phone running PR #2's `server.py`.
+  - edge2 and the clouds on Debayush's laptop (node-wait-ms build, edge2 at 0.13 CPU), all on one phone hotspot.
+  - Live grid at the time (g/kWh): IN-SO 606, IN-WE 717, US-MIDA-PJM 398, SE-SE3 36. Every decision used tier `cache` (live).
+- Results file: `measurements/eval_live_mobilenetv2_20261118_203457.json`. All 125 requests succeeded and all carried `wait_ms`.
+
+| phase | routed to | within limit | p50 / p95 ms | mean µg |
+|---|---|---|---|---|
+| quiet, 20 seq, 1 s gaps | edge1 10, edge2 10 | 20/20 | 167 / 278 | 35.6 |
+| burst 40 @ 1000 ms | edge1 21, edge2 13, stockholm 6 | 25/40 | 579 / 1876 | 44.3 |
+| recovery, 15 seq | edge1 15 | 15/15 | 202 / 312 | 31.1 |
+| burst 40 @ 250 ms | edge1 4, mumbai 36 | **0/40** | 1585 / 1978 | 152.8 |
+| recovery, 10 seq | edge1 10 | 10/10 | 200 / 296 | 33.9 |
+
+- **wait_ms works.** In the 1000 ms burst, requests waited up to 1270 ms at edge2 and 183 ms at the phone; that's now kept out of RTT. The phone's learned RTT peaked at 371 ms (754 before the fix) and returned to ~140 ms during recovery. What remains in RTT under bursts is real network time: many simultaneous 113 KB uploads on one hotspot.
+- **Finding 1, stuck estimates (serious).** After the bursts, nodes that are no longer chosen keep their worst learned RTT: stockholm 1169, mumbai 1892, edge2 563 ms. Stockholm's predicted latency now exceeds the 900 ms budget, so **the next 1 s burst can't spill to Stockholm**, which breaks the main result. The cause: the scheduler only learns from nodes it dispatches to. Fix assigned to Suryansh (open handoffs).
+- **Finding 2, the shared link.** In the 250 ms burst, mumbai was the only feasible node (predicted 189 ms), so 36 requests went there and 0/40 met the limit. Mumbai's CPU queue is tiny (5 ms per request); the bottleneck was 36 uploads at once over the Wi-Fi to Debayush's laptop. The model has no term for that.
+- The phone's quiet-time RTT was higher than measured earlier today (learned ~137 ms vs `rtt_ms` 37; quiet p50 latency 167 ms). Hotspot conditions vary through the day; record the time with every measurement.
+- edge2's learned mobilenetv2 service time was 143 ms (at 0.13 CPU, re-tune pending), so its numbers here aren't final.
 
 ### Suryansh: carbon data can no longer stall routing (provider back-off + background refresh)
 - Raised by Debayush: the provider fetched synchronously inside each request, and a failed fetch wasn't remembered. With the API slow or down, every request retried every zone.

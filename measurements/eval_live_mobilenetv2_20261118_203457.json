@@ -1,0 +1,290 @@
+{
+ "timestamp": "2026-11-18T20:34:57",
+ "model": "mobilenetv2",
+ "image_kb": 112.984,
+ "setup": "scheduler on Suryansh's laptop; edge1 phone (PR #2 server.py); edge2+clouds on Debayush's laptop (node-wait-ms build, edge2 at 0.13 CPU, re-tune pending); shared phone hotspot; live Electricity Maps (Debayush's fetcher, unmerged branch)",
+ "carbon": {
+  "zones": {
+   "IN-SO": {
+    "g_per_kwh": 606.0,
+    "tier": "cache",
+    "age_s": 95.2,
+    "last_failure_s_ago": null
+   },
+   "IN-WE": {
+    "g_per_kwh": 717.0,
+    "tier": "cache",
+    "age_s": 95.2,
+    "last_failure_s_ago": null
+   },
+   "SE-SE3": {
+    "g_per_kwh": 36.0,
+    "tier": "cache",
+    "age_s": 95.2,
+    "last_failure_s_ago": null
+   },
+   "US-MIDA-PJM": {
+    "g_per_kwh": 398.0,
+    "tier": "cache",
+    "age_s": 95.2,
+    "last_failure_s_ago": null
+   }
+  },
+  "fetch_calls": 4
+ },
+ "phases": [
+  {
+   "phase": "1 quiet (1 s gaps)",
+   "limit_ms": 1000,
+   "n": 20,
+   "wall_s": 24.0,
+   "routed": {
+    "edge1": 10,
+    "edge2": 10
+   },
+   "met_limit": 20,
+   "latency_p50": 167,
+   "latency_p95": 278,
+   "mean_gco2_ug": 35.6,
+   "wait_ms_max": 4.9,
+   "ci_tiers": {
+    "cache": 20
+   }
+  },
+  {
+   "phase": "2 burst 40 @ 1000 ms",
+   "limit_ms": 1000,
+   "n": 40,
+   "wall_s": 2.5,
+   "routed": {
+    "edge1": 21,
+    "edge2": 13,
+    "stockholm": 6
+   },
+   "met_limit": 25,
+   "latency_p50": 579,
+   "latency_p95": 1876,
+   "mean_gco2_ug": 44.3,
+   "wait_ms_max": 1269.6,
+   "ci_tiers": {
+    "cache": 40
+   }
+  },
+  {
+   "phase": "3 recovery (1 s gaps)",
+   "limit_ms": 1000,
+   "n": 15,
+   "wall_s": 18.7,
+   "routed": {
+    "edge1": 15
+   },
+   "met_limit": 15,
+   "latency_p50": 202,
+   "latency_p95": 312,
+   "mean_gco2_ug": 31.1,
+   "wait_ms_max": 5.5,
+   "ci_tiers": {
+    "cache": 15
+   }
+  },
+  {
+   "phase": "4 burst 40 @ 250 ms",
+   "limit_ms": 250,
+   "n": 40,
+   "wall_s": 2.4,
+   "routed": {
+    "edge1": 4,
+    "mumbai": 36
+   },
+   "met_limit": 0,
+   "latency_p50": 1585,
+   "latency_p95": 1978,
+   "mean_gco2_ug": 152.8,
+   "wait_ms_max": 33.2,
+   "ci_tiers": {
+    "cache": 40
+   }
+  },
+  {
+   "phase": "5 recovery (1 s gaps)",
+   "limit_ms": 1000,
+   "n": 10,
+   "wall_s": 12.4,
+   "routed": {
+    "edge1": 10
+   },
+   "met_limit": 10,
+   "latency_p50": 200,
+   "latency_p95": 296,
+   "mean_gco2_ug": 33.9,
+   "wait_ms_max": 10.5,
+   "ci_tiers": {
+    "cache": 10
+   }
+  }
+ ],
+ "node_snapshots": {
+  "start": {
+   "edge1": {
+    "rtt_ms": 37.0,
+    "svc_mobilenetv2": 60,
+    "healthy": true
+   },
+   "edge2": {
+    "rtt_ms": 56.0,
+    "svc_mobilenetv2": 60.3,
+    "healthy": true
+   },
+   "mumbai": {
+    "rtt_ms": 184.0,
+    "svc_mobilenetv2": 5.3,
+    "healthy": true
+   },
+   "us_east_1": {
+    "rtt_ms": 897.0,
+    "svc_mobilenetv2": 5.3,
+    "healthy": true
+   },
+   "stockholm": {
+    "rtt_ms": 833.0,
+    "svc_mobilenetv2": 5.3,
+    "healthy": true
+   }
+  },
+  "after_quiet": {
+   "edge1": {
+    "rtt_ms": 136.9,
+    "svc_mobilenetv2": 71.3,
+    "healthy": true
+   },
+   "edge2": {
+    "rtt_ms": 70.2,
+    "svc_mobilenetv2": 75.6,
+    "healthy": true
+   },
+   "mumbai": {
+    "rtt_ms": 184.0,
+    "svc_mobilenetv2": 5.3,
+    "healthy": true
+   },
+   "us_east_1": {
+    "rtt_ms": 897.0,
+    "svc_mobilenetv2": 5.3,
+    "healthy": true
+   },
+   "stockholm": {
+    "rtt_ms": 833.0,
+    "svc_mobilenetv2": 5.3,
+    "healthy": true
+   }
+  },
+  "after_burst_1000": {
+   "edge1": {
+    "rtt_ms": 370.8,
+    "svc_mobilenetv2": 32.4,
+    "healthy": true
+   },
+   "edge2": {
+    "rtt_ms": 562.7,
+    "svc_mobilenetv2": 142.9,
+    "healthy": true
+   },
+   "mumbai": {
+    "rtt_ms": 184.0,
+    "svc_mobilenetv2": 5.3,
+    "healthy": true
+   },
+   "us_east_1": {
+    "rtt_ms": 897.0,
+    "svc_mobilenetv2": 5.3,
+    "healthy": true
+   },
+   "stockholm": {
+    "rtt_ms": 1169.4,
+    "svc_mobilenetv2": 6.0,
+    "healthy": true
+   }
+  },
+  "after_recovery_1": {
+   "edge1": {
+    "rtt_ms": 138.0,
+    "svc_mobilenetv2": 68.4,
+    "healthy": true
+   },
+   "edge2": {
+    "rtt_ms": 562.7,
+    "svc_mobilenetv2": 142.9,
+    "healthy": true
+   },
+   "mumbai": {
+    "rtt_ms": 184.0,
+    "svc_mobilenetv2": 5.3,
+    "healthy": true
+   },
+   "us_east_1": {
+    "rtt_ms": 897.0,
+    "svc_mobilenetv2": 5.3,
+    "healthy": true
+   },
+   "stockholm": {
+    "rtt_ms": 1169.4,
+    "svc_mobilenetv2": 6.0,
+    "healthy": true
+   }
+  },
+  "after_burst_250": {
+   "edge1": {
+    "rtt_ms": 196.1,
+    "svc_mobilenetv2": 55.5,
+    "healthy": true
+   },
+   "edge2": {
+    "rtt_ms": 562.7,
+    "svc_mobilenetv2": 142.9,
+    "healthy": true
+   },
+   "mumbai": {
+    "rtt_ms": 1891.6,
+    "svc_mobilenetv2": 5.2,
+    "healthy": true
+   },
+   "us_east_1": {
+    "rtt_ms": 897.0,
+    "svc_mobilenetv2": 5.3,
+    "healthy": true
+   },
+   "stockholm": {
+    "rtt_ms": 1169.4,
+    "svc_mobilenetv2": 6.0,
+    "healthy": true
+   }
+  },
+  "after_recovery_2": {
+   "edge1": {
+    "rtt_ms": 141.3,
+    "svc_mobilenetv2": 66.8,
+    "healthy": true
+   },
+   "edge2": {
+    "rtt_ms": 562.7,
+    "svc_mobilenetv2": 142.9,
+    "healthy": true
+   },
+   "mumbai": {
+    "rtt_ms": 1891.6,
+    "svc_mobilenetv2": 5.2,
+    "healthy": true
+   },
+   "us_east_1": {
+    "rtt_ms": 897.0,
+    "svc_mobilenetv2": 5.3,
+    "healthy": true
+   },
+   "stockholm": {
+    "rtt_ms": 1169.4,
+    "svc_mobilenetv2": 6.0,
+    "healthy": true
+   }
+  }
+ }
+}
