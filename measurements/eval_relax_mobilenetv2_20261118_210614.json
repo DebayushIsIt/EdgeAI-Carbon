@@ -1,0 +1,128 @@
+{
+ "timestamp": "2026-11-18T21:06:14",
+ "model": "mobilenetv2",
+ "purpose": "live check of stale-estimate relaxation (16c4178) + dispatcher keep-alive 3 s: burst, 60 s light traffic, burst again",
+ "setup": "scheduler (main + keep-alive fix) on Suryansh's laptop with live Electricity Maps (Debayush's unmerged fetcher); edge1 phone on PR #2 server.py; edge2+clouds on Debayush's laptop (node-wait-ms build, edge2 0.13 CPU, re-tune pending); phone hotspot",
+ "settings": {
+  "estimate_half_life_s": 20,
+  "estimate_grace_s": 5
+ },
+ "carbon": {
+  "zones": {
+   "IN-SO": {
+    "g_per_kwh": 606.0,
+    "tier": "cache",
+    "age_s": 76.7,
+    "last_failure_s_ago": null
+   },
+   "IN-WE": {
+    "g_per_kwh": 717.0,
+    "tier": "cache",
+    "age_s": 76.7,
+    "last_failure_s_ago": null
+   },
+   "SE-SE3": {
+    "g_per_kwh": 36.0,
+    "tier": "cache",
+    "age_s": 76.7,
+    "last_failure_s_ago": null
+   },
+   "US-MIDA-PJM": {
+    "g_per_kwh": 395.0,
+    "tier": "cache",
+    "age_s": 76.7,
+    "last_failure_s_ago": null
+   }
+  },
+  "fetch_calls": 4
+ },
+ "phases": [
+  {
+   "phase": "1 burst 40 @ 1000 ms",
+   "n": 40,
+   "routed": {
+    "edge1": 28,
+    "edge2": 10,
+    "stockholm": 2
+   },
+   "met_limit": 31,
+   "latency_p50": 712,
+   "latency_p95": 1759,
+   "mean_gco2_ug": 32.6,
+   "attempts_gt1": 0,
+   "ci_tiers": {
+    "cache": 40
+   }
+  },
+  {
+   "phase": "2 light traffic, 60 s",
+   "n": 12,
+   "routed": {
+    "edge1": 12
+   },
+   "met_limit": 12,
+   "latency_p50": 166,
+   "latency_p95": 200,
+   "mean_gco2_ug": 33.2,
+   "attempts_gt1": 0,
+   "ci_tiers": {
+    "cache": 12
+   }
+  },
+  {
+   "phase": "3 burst 40 @ 1000 ms (again)",
+   "n": 40,
+   "routed": {
+    "edge1": 20,
+    "edge2": 9,
+    "stockholm": 10,
+    "mumbai": 1
+   },
+   "met_limit": 23,
+   "latency_p50": 554,
+   "latency_p95": 1850,
+   "mean_gco2_ug": 51.7,
+   "attempts_gt1": 0,
+   "ci_tiers": {
+    "cache": 40
+   }
+  }
+ ],
+ "rtt_snapshots": {
+  "start": {
+   "edge1": 37.0,
+   "edge2": 56.0,
+   "mumbai": 184.0,
+   "us_east_1": 897.0,
+   "stockholm": 833.0
+  },
+  "after_burst_1": {
+   "edge1": 449.3,
+   "edge2": 717.6,
+   "mumbai": 184.0,
+   "us_east_1": 897.0,
+   "stockholm": 920.0
+  },
+  "after_30s": {
+   "edge1": 196.5,
+   "edge2": 372.1,
+   "mumbai": 184.0,
+   "us_east_1": 897.0,
+   "stockholm": 874.1
+  },
+  "after_60s": {
+   "edge1": 108.2,
+   "edge2": 162.7,
+   "mumbai": 184.0,
+   "us_east_1": 897.0,
+   "stockholm": 846.9
+  },
+  "after_burst_2": {
+   "edge1": 270.0,
+   "edge2": 722.1,
+   "mumbai": 250.8,
+   "us_east_1": 897.0,
+   "stockholm": 1189.4
+  }
+ }
+}

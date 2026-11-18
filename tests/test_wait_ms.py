@@ -67,3 +67,16 @@ def test_old_database_gets_wait_ms_column(tmp_path):
     assert "wait_ms" in cols
     assert log.db.execute("SELECT count(*) FROM requests").fetchone()[0] == 1   # data kept
     log.close()
+
+
+def test_dispatcher_drops_idle_connections_before_the_nodes_do():
+    # uvicorn (node/server.py) closes idle keep-alive connections after 5 s; reusing one
+    # at that moment fails with ReadError and would mark a healthy node down
+    import inspect
+    import uvicorn.config
+    from scheduler.dispatcher import KEEPALIVE_EXPIRY_S
+    node_timeout = inspect.signature(uvicorn.config.Config.__init__).parameters["timeout_keep_alive"].default
+    assert KEEPALIVE_EXPIRY_S < node_timeout
+    d = HttpDispatcher()
+    assert d.client._transport._pool._keepalive_expiry == KEEPALIVE_EXPIRY_S
+    asyncio.run(d.aclose())

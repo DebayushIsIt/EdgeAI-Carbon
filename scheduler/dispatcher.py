@@ -17,6 +17,9 @@ import httpx
 from .latency import NodeState
 
 
+KEEPALIVE_EXPIRY_S = 3.0      # must stay below the nodes' keep-alive timeout (uvicorn: 5 s)
+
+
 class DispatchError(Exception):
     pass
 
@@ -53,7 +56,12 @@ class HttpDispatcher(Dispatcher):
                  transport: httpx.AsyncBaseTransport | None = None) -> None:
         self.request_timeout_s = request_timeout_s
         self.health_timeout_s = health_timeout_s
-        self.client = httpx.AsyncClient(transport=transport)
+        # Drop idle connections before the nodes do: uvicorn closes idle keep-alive
+        # connections after 5 s, and httpx's default expiry is also 5 s, so a request
+        # sent at that instant can hit a closing socket (ReadError) and the node would
+        # be wrongly marked down. 3 s stays clear of that race.
+        self.client = httpx.AsyncClient(
+            transport=transport, limits=httpx.Limits(keepalive_expiry=KEEPALIVE_EXPIRY_S))
 
     @staticmethod
     def base_url(state: NodeState) -> str:

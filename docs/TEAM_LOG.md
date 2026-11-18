@@ -11,7 +11,6 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 
 - **Debayush:** finish PR #2 (`node-wait-ms`): re-tune edge2 (planned: `THREADS=1`, then `scripts/tune_edge2.py` with 1 s gaps) and commit the result to `docker-compose.yml` and `config.toml` with a TEAM_LOG entry. The 0.13 CPU limit your containers run now exists only on your laptop; GitHub still says 0.22. Until then, edge2 YOLO takes ~10 s, so Suryansh runs YOLO tests without edge2.
 - **Suryansh:** review and merge PR #2 once the re-tune is in. The phone already runs PR #2's `server.py` (deployed from the branch on 2026-11-18); redeploy from main after the merge.
-- **Suryansh:** live check of the stale-estimate fix (burst, 1 min idle, burst again; Stockholm should take the second spill).
 - **Suryansh:** model the shared network link in bursts (same evaluation, finding 2). The latency model counts the node's CPU queue but not uploads competing for one Wi-Fi link. Plan: count in-flight bytes per link (all of Debayush's nodes share one) and add a bandwidth term. Could also be presented as a stated limitation.
 - **Suryansh:** YOLO evaluation after the edge2 re-tune.
 - **Debayush:** finish live carbon data end to end on `electricity-maps`, then open a PR (Suryansh reviews):
@@ -21,6 +20,19 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
   4. Never commit the key: `.env` only; `.env.example` gets a placeholder.
 
 ## 2026-11-18
+
+### Suryansh: stale-estimate fix confirmed live; dispatcher keep-alive set to 3 s
+- Live check, the same setup as the first evaluation (live Electricity Maps, phone on PR #2, Debayush's Docker nodes). Results: `measurements/eval_relax_mobilenetv2_20261118_210614.json`.
+
+  | phase | routed to | within limit | p50 / p95 ms | mean µg |
+  |---|---|---|---|---|
+  | burst 40 @ 1000 ms | edge1 28, edge2 10, stockholm 2 | 31/40 | 712 / 1759 | 32.6 |
+  | light traffic, 60 s (1 per 5 s) | edge1 12 | 12/12 | 166 / 200 | 33.2 |
+  | burst 40 @ 1000 ms again | edge1 20, edge2 9, **stockholm 10**, mumbai 1 | 23/40 | 554 / 1850 | 51.7 |
+
+- Learned RTT for stockholm: 833 at start, 920 after burst 1 (over the 900 ms budget), 874 after 30 s, 847 after 60 s. edge2: 718 → 372 → 163. So the second burst spilled to Stockholm again (10 vs 2), which wouldn't have happened without relaxation (stuck at 920).
+- Found during the run: the dispatcher's httpx client kept idle connections for 5 s, the same as uvicorn's keep-alive timeout on the nodes. A request sent at that instant hits a closing socket (`ReadError`), which would mark a healthy node down. It didn't happen in either evaluation (0 retries, 0 node_down), because health checks every 3 s keep connections fresh. Now `KEEPALIVE_EXPIRY_S = 3.0` in `scheduler/dispatcher.py`, with a test that it stays below uvicorn's default. 48 tests pass.
+- Deadline misses in bursts (finding 2, the shared Wi-Fi link) remain; that handoff is still open.
 
 ### Suryansh: stale estimates relax toward the measured baseline (fixes finding 1)
 - Problem (live evaluation, finding 1): the scheduler learns only from nodes it dispatches to, so after a burst, unused nodes kept their worst learned RTT forever. Stockholm was stuck at 1169 ms, over a 1 s limit's budget, so later bursts couldn't spill to it.
