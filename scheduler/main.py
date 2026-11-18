@@ -7,6 +7,7 @@ POST /schedule?model=mobilenetv2&latency_limit_ms=1000   body = raw image bytes
          met_limit, predicted_latency_ms, gco2_ug, ci_tier, runtime, precision}
      400 bad input, 503 no healthy node (the request is still logged)
 GET  /nodes    live state of every node (healthy, queue, rtt, EWMA service times)
+GET  /carbon   grid intensity per zone as used for decisions (tier, age, last failure)
 GET  /healthz  liveness of the scheduler itself
 """
 
@@ -56,6 +57,13 @@ def create_app(
     @app.get("/nodes")
     def nodes() -> list[dict]:
         return holder["engine"].nodes_view()
+
+    @app.get("/carbon")
+    def carbon() -> dict:
+        """Grid intensity per zone as the scheduler sees it right now: value, tier
+        (cache / stale / default), age, and how long ago the last fetch failed."""
+        eng = holder["engine"]
+        return {"zones": eng.ci.status(eng.zones), "fetch_calls": eng.ci.fetch_calls}
 
     @app.get("/healthz")
     def healthz() -> dict:

@@ -9,15 +9,29 @@ Newest entries first. Each entry gives the date, who made it, what changed, and 
 
 Things waiting on someone. Remove an item, in the same commit, when it's done.
 
-- **Debayush:** finish PR #2 (`node-wait-ms`): edge2 re-tune results into `docker-compose.yml` / `config.toml`, then rebuild the Docker nodes from that branch. Your live nodes didn't send `wait_ms` yet as of 2026-11-18 evening.
+- **Debayush:** finish PR #2 (`node-wait-ms`): re-tune edge2 (planned: `THREADS=1`, then `scripts/tune_edge2.py` with 1 s gaps) and commit the result to `docker-compose.yml` and `config.toml` with a TEAM_LOG entry. The 0.13 CPU limit your containers run now exists only on your laptop; GitHub still says 0.22. Until then, edge2 YOLO takes ~10 s, so Suryansh runs YOLO tests without edge2.
 - **Suryansh:** review and merge PR #2 once the re-tune is in. Then redeploy the phone: `bash scripts/phone_node.sh deploy` then `start`.
+- **Suryansh:** live evaluation (mobilenetv2 on all five nodes, live Electricity Maps), checking that learned RTTs stay sane now that every node reports `wait_ms`. YOLO runs after the edge2 re-tune.
 - **Debayush:** finish live carbon data end to end on `electricity-maps`, then open a PR (Suryansh reviews):
-  1. Bring the branch up to date with current `main`. It's based on an old main; resolve conflicts, keeping main's project notes and TEAM_LOG.
-  2. Wire it into the scheduler. The scheduler still uses `engine.offline_fetcher`. Make `create_app()` in `scheduler/main.py` use the Electricity Maps fetcher when `ELECTRICITY_MAPS_API_KEY` is set, and `offline_fetcher` otherwise. Keep the change in `scheduler/` to that wiring; the cache / stale / default chain in `CarbonIntensityProvider` stays as it is.
+  1. Bring the branch up to date with current `main`. `scheduler/carbon_provider.py` changed on main (see the 2026-11-18 provider entry): keep main's `CarbonIntensityProvider` class and add your `electricity_maps_fetcher` / `make_provider` after `static_fetcher`. Keep main's project notes and TEAM_LOG.
+  2. Wire it into the scheduler: in `create_app()` (`scheduler/main.py`), pass `fetcher=electricity_maps_fetcher(key)` when `ELECTRICITY_MAPS_API_KEY` is set, and keep `offline_fetcher` otherwise. Pass only the fetcher: the Engine builds its own provider in background mode. Don't use `make_provider()` in the scheduler; it creates an inline provider that fetches inside requests. It's still fine for scripts.
   3. ~~Verify the zone keys~~ Done by Suryansh on 2026-11-18: all four work on the free plan (see log entry). Still run `scripts/check_carbon.py` once with your own key.
   4. Never commit the key: `.env` only; `.env.example` gets a placeholder.
 
 ## 2026-11-18
+
+### Suryansh: carbon data can no longer stall routing (provider back-off + background refresh)
+- Raised by Debayush: the provider fetched synchronously inside each request, and a failed fetch wasn't remembered. With the API slow or down, every request retried every zone.
+- Measured before the fix (test with a fetcher that hangs 1.5 s, then fails): **10 requests took 90 s**. After: **under 1 s** in total.
+- `scheduler/carbon_provider.py`, `CarbonIntensityProvider`:
+  - **Back-off.** After a failed fetch, a zone isn't retried for `retry_after_s` (60 s, `[carbon]` in config.toml). Reads return the last known value (`stale`) or the default meanwhile.
+  - **Background mode** (`background=True`). `get()` never fetches. New methods: `needs_refresh` / `record_success` / `record_failure` / `refresh` / `read` / `status`. Inline mode (the default) still fetches in `get()` for scripts and tests; TC7 is unchanged.
+  - `fetch` is now a public attribute (was `_fetch`).
+- `scheduler/engine.py`: the Engine builds the provider in background mode for every zone in config. It fetches all zones at startup (in parallel with the first health check), then a task checks every `refresh_check_s` (10 s) and fetches due zones in worker threads, each capped at 10 s. Requests only read memory.
+- Tier meanings in the logs now: `cache` = a live value fetched less than `cache_ttl_s` ago; `stale` = an older live value (refreshes failing); `default` = never fetched. `live` appears only in inline mode.
+- New endpoint `GET /carbon`: per zone value, tier, age and last failure, plus `fetch_calls`.
+- `tests/test_carbon_refresh.py` (6 tests): back-off, recovery, stale during back-off, background reads, startup fetch with live values, and the slow-API case above. A temporary copy without background mode fails it (90 s). 41 tests pass.
+- Affects Debayush's `electricity-maps` PR: see the updated open handoff. Pass only the fetcher into `create_app`.
 
 ### Suryansh: Electricity Maps key works; all four zone keys verified
 - Suryansh has his own Electricity Maps account. The key is in his `.env` as `ELECTRICITY_MAPS_API_KEY` (never committed). Debayush uses his own key in his own `.env`. The scheduler runs on Suryansh's laptop, so his key is the one used in the demo and in evaluation runs.

@@ -21,6 +21,8 @@ wan_kwh_per_gb = 0.002      # ⚑ published estimate; very uncertain, swept in t
 
 [carbon]
 cache_ttl_s = 300           # Electricity Maps value is reused for 5 min
+retry_after_s = 60          # after a failed fetch, don't retry that zone for 60 s (serve last known/default)
+refresh_check_s = 10        # background task checks for due zones this often; requests never fetch
 
 [carbon.default_ci]         # ⚑ static fallback, used only if the API has never answered. Verify zone keys via /v3/zones.
 "IN-SO" = 630
