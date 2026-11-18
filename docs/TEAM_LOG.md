@@ -14,10 +14,23 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - **Debayush:** finish live carbon data end to end on `electricity-maps`, then open a PR (Suryansh reviews):
   1. Bring the branch up to date with current `main`. It's based on an old main; resolve conflicts, keeping main's project notes and TEAM_LOG.
   2. Wire it into the scheduler. The scheduler still uses `engine.offline_fetcher`. Make `create_app()` in `scheduler/main.py` use the Electricity Maps fetcher when `ELECTRICITY_MAPS_API_KEY` is set, and `offline_fetcher` otherwise. Keep the change in `scheduler/` to that wiring; the cache / stale / default chain in `CarbonIntensityProvider` stays as it is.
-  3. Verify the zone keys in `config.toml` (IN-SO, IN-WE, US-MIDA-PJM, SE-SE3) against `/v3/zones` with `scripts/check_carbon.py`.
+  3. ~~Verify the zone keys~~ Done by Suryansh on 2026-11-18: all four work on the free plan (see log entry). Still run `scripts/check_carbon.py` once with your own key.
   4. Never commit the key: `.env` only; `.env.example` gets a placeholder.
 
 ## 2026-11-18
+
+### Suryansh: Electricity Maps key works; all four zone keys verified
+- Suryansh has his own Electricity Maps account. The key is in his `.env` as `ELECTRICITY_MAPS_API_KEY` (never committed). Debayush uses his own key in his own `.env`. The scheduler runs on Suryansh's laptop, so his key is the one used in the demo and in evaluation runs.
+- Called `v3/carbon-intensity/latest` for every zone in `config.toml`. All four answered on the free plan (2026-11-18 14:00 UTC, gCO2eq/kWh):
+
+  | zone | live | static default |
+  |---|---|---|
+  | IN-SO | 593 | 630 |
+  | IN-WE | 710 | 660 |
+  | US-MIDA-PJM | 403 | 390 |
+  | SE-SE3 | 37 | 35 |
+
+- All four values come back with `isEstimated=true` (methods TIME_SLICER_AVERAGE / FORECASTS_HIERARCHY), i.e. estimated rather than measured grid data. Say so in the report.
 
 ### Suryansh: live carbon data assigned to Debayush
 - Decided: Debayush owns Electricity Maps end to end, including the small wiring change in `scheduler/main.py`. That's an agreed exception to "Suryansh owns `scheduler/`". Steps are in the open handoffs.
