@@ -9,13 +9,19 @@ Newest entries first. Each entry gives the date, who made it, what changed, and 
 
 Things waiting on someone. Remove an item, in the same commit, when it's done.
 
-- **Debayush:** reset local main / cloud-nodes / electricity-maps to `origin/*`. History was rewritten on 2026-11-18, and a normal pull brings the old commits back.
-- **Debayush:** add `wait_ms` to `/infer` in `node/server.py`, rebuild the Docker nodes, and re-check edge2's tuning. Use branch `node-wait-ms` with a PR. Details in the 2026-11-18 entry "RTT learning counts queue wait as network time".
-- **Suryansh:** have the scheduler subtract `wait_ms` from `net_ms` (treat a missing value as 0). Files: `scheduler/dispatcher.py`, `scheduler/engine.py`.
-- **Suryansh:** after the `node-wait-ms` PR is merged, redeploy the phone: `bash scripts/phone_node.sh deploy` then `start`.
+- **Debayush:** finish PR #2 (`node-wait-ms`): edge2 re-tune results into `docker-compose.yml` / `config.toml`, then rebuild the Docker nodes from that branch. Your live nodes didn't send `wait_ms` yet as of 2026-11-18 evening.
+- **Suryansh:** review and merge PR #2 once the re-tune is in. Then redeploy the phone: `bash scripts/phone_node.sh deploy` then `start`.
 - **Both:** decide whether `electricity-maps` (live carbon data, no PR yet) gets merged; open a PR if so.
 
 ## 2026-11-18
+
+### Suryansh: scheduler subtracts wait_ms (pairs with Debayush's PR #2)
+- `scheduler/dispatcher.py`: `net_ms = e2e_ms - service_ms - wait_ms`. A missing `wait_ms` counts as 0, so nodes without PR #2 behave exactly as before.
+- `/schedule` replies now include `wait_ms` (None if the node doesn't report it) and `net_ms`.
+- SQLite: new `requests.wait_ms` column (NULL when not reported). Existing databases get the column added automatically on open.
+- Tests: `tests/test_wait_ms.py` (subtraction, missing value, never negative, old-database migration) plus an API test. 35 pass.
+- Read PR #2: the `node/server.py` change matches the contract (timer starts after the body is received; other fields unchanged). Its base is the rewritten main, so the history-reset handoff is done.
+- Live check, 2026-11-18 evening: the Docker nodes on Debayush's laptop are still the old build (no `wait_ms`). Their service times were also unusual (edge2 424 ms, mumbai 37 ms), probably because the edge2 re-tune was running. Re-measure only after the rebuild.
 
 ### Suryansh: coordination files (this log, project-notes sections)
 - Added this log, plus a "Team and coordination" section in the project notes. Every change from now on gets an entry here.

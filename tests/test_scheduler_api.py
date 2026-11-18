@@ -39,6 +39,7 @@ class FakeNodes:
             return httpx.Response(400, json={"detail": "body is not a decodable image"})
         return httpx.Response(200, json={
             "label": "pinwheel", "score": 0.9, "service_ms": c["service_ms"],
+            **({"wait_ms": c["wait_ms"]} if "wait_ms" in c else {}),
             "infer_ms": c["service_ms"] * 0.7, "model": request.url.params["model"],
             "runtime": "onnxruntime", "precision": "fp32", "threads": 2, "node": node})
 
@@ -161,3 +162,15 @@ def test_busy_edges_spill_to_stockholm_through_the_api(setup):
     assert out["node"] == "stockholm"
     for e in ("edge1", "edge2"):
         app.state.engine.states[e].queue = 0
+
+
+def test_wait_ms_is_returned_and_logged(setup):
+    client, fake, db, _ = setup
+    fake.cfg["edge2"]["wait_ms"] = 12.5
+    out = post(client).json()
+    assert out["node"] == "edge2" and out["wait_ms"] == 12.5 and out["net_ms"] >= 0
+    assert rows(db, "SELECT wait_ms FROM requests") == [{"wait_ms": 12.5}]
+    fake.cfg["edge2"].pop("wait_ms")                       # a node without PR #2
+    out = post(client).json()
+    assert out["wait_ms"] is None
+    assert rows(db, "SELECT wait_ms FROM requests ORDER BY id")[-1] == {"wait_ms": None}

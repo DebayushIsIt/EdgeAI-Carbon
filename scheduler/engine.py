@@ -148,6 +148,8 @@ class Engine:
                 "score": res.get("score"),
                 "latency_ms": res["e2e_ms"],
                 "service_ms": res["service_ms"],
+                "wait_ms": res.get("wait_ms"),       # None if the node doesn't report it
+                "net_ms": res["net_ms"],
                 "met_limit": res["e2e_ms"] <= latency_limit_ms,
                 "predicted_latency_ms": c.latency_ms,
                 "gco2_ug": c.gco2_ug,

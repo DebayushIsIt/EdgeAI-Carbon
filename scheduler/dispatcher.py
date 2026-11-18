@@ -81,8 +81,13 @@ class HttpDispatcher(Dispatcher):
         if r.status_code >= 500:
             raise NodeDown(f"{state.spec.name}: HTTP {r.status_code}")
         data = r.json()
+        # wait_ms: time the request queued at the node for its lock (reported by
+        # node/server.py since PR #2; older nodes don't send it -> 0). Without
+        # subtracting it, queueing is learned as network time and then counted again
+        # by the latency model's queue term.
+        wait_ms = float(data.get("wait_ms") or 0.0)     # data["wait_ms"] left as reported (or absent)
         data["e2e_ms"] = e2e_ms
-        data["net_ms"] = max(0.0, e2e_ms - float(data["service_ms"]))
+        data["net_ms"] = max(0.0, e2e_ms - float(data["service_ms"]) - wait_ms)
         return data
 
     async def health(self, state: NodeState) -> bool:
