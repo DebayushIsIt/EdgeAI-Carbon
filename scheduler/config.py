@@ -50,6 +50,10 @@ class Settings:
     health_timeout_s: float = 2.0
     request_timeout_s: float = 30.0
     db_path: Path = DEFAULT_CONFIG.parent / "data" / "scheduler.db"
+    carbon_retry_after_s: float = 60.0      # after a failed fetch, wait this long before retrying a zone
+    carbon_refresh_check_s: float = 10.0    # how often the background task looks for due zones
+    estimate_half_life_s: float = 20.0      # stale RTT/service estimates relax to baseline with this half-life
+    estimate_grace_s: float = 5.0           # ...after this long without a reply from the node
 
     def network_kwh_per_gb(self, node: NodeSpec) -> float:
         return self.wan_kwh_per_gb if node.network_kwh_per_gb is None else node.network_kwh_per_gb
@@ -102,4 +106,8 @@ def load_settings(path: Path | str = DEFAULT_CONFIG) -> Settings:
         health_timeout_s=float(s.get("health_timeout_s", 2)),
         request_timeout_s=float(s.get("request_timeout_s", 30)),
         db_path=DEFAULT_CONFIG.parent / s.get("db_path", "data/scheduler.db"),
+        carbon_retry_after_s=float(raw["carbon"].get("retry_after_s", 60)),
+        carbon_refresh_check_s=float(raw["carbon"].get("refresh_check_s", 10)),
+        estimate_half_life_s=float(s.get("estimate_half_life_s", 20)),
+        estimate_grace_s=float(s.get("estimate_grace_s", 5)),
     )

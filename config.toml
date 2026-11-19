@@ -10,6 +10,8 @@
 latency_headroom = 0.9      # keep nodes with L <= 0.9 x latency_limit
 hysteresis = 0.05           # keep last node if within 5% of the best G
 ewma_alpha = 0.2            # weight of the newest service-time / RTT sample
+estimate_half_life_s = 20   # a node not heard from for estimate_grace_s: its learned RTT / service time
+estimate_grace_s = 5        #   relaxes toward the measured baseline below, the gap halving every 20 s
 health_interval_s = 3       # GET /health on every node this often; a failed check marks the node down
 health_timeout_s = 2
 request_timeout_s = 30      # one dispatch to a node
@@ -21,6 +23,8 @@ wan_kwh_per_gb = 0.002      # ⚑ published estimate; very uncertain, swept in t
 
 [carbon]
 cache_ttl_s = 300           # Electricity Maps value is reused for 5 min
+retry_after_s = 60          # after a failed fetch, don't retry that zone for 60 s (serve last known/default)
+refresh_check_s = 10        # background task checks for due zones this often; requests never fetch
 
 [carbon.default_ci]         # ⚑ static fallback, used only if the API has never answered. Verify zone keys via /v3/zones.
 "IN-SO" = 630

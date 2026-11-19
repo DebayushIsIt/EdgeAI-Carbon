@@ -17,6 +17,9 @@ import httpx
 from .latency import NodeState
 
 
+KEEPALIVE_EXPIRY_S = 3.0      # must stay below the nodes' keep-alive timeout (uvicorn: 5 s)
+
+
 class DispatchError(Exception):
     pass
 
@@ -53,7 +56,12 @@ class HttpDispatcher(Dispatcher):
                  transport: httpx.AsyncBaseTransport | None = None) -> None:
         self.request_timeout_s = request_timeout_s
         self.health_timeout_s = health_timeout_s
-        self.client = httpx.AsyncClient(transport=transport)
+        # Drop idle connections before the nodes do: uvicorn closes idle keep-alive
+        # connections after 5 s, and httpx's default expiry is also 5 s, so a request
+        # sent at that instant can hit a closing socket (ReadError) and the node would
+        # be wrongly marked down. 3 s stays clear of that race.
+        self.client = httpx.AsyncClient(
+            transport=transport, limits=httpx.Limits(keepalive_expiry=KEEPALIVE_EXPIRY_S))
 
     @staticmethod
     def base_url(state: NodeState) -> str:
@@ -81,8 +89,13 @@ class HttpDispatcher(Dispatcher):
         if r.status_code >= 500:
             raise NodeDown(f"{state.spec.name}: HTTP {r.status_code}")
         data = r.json()
+        # wait_ms: time the request queued at the node for its lock (reported by
+        # node/server.py since PR #2; older nodes don't send it -> 0). Without
+        # subtracting it, queueing is learned as network time and then counted again
+        # by the latency model's queue term.
+        wait_ms = float(data.get("wait_ms") or 0.0)     # data["wait_ms"] left as reported (or absent)
         data["e2e_ms"] = e2e_ms
-        data["net_ms"] = max(0.0, e2e_ms - float(data["service_ms"]))
+        data["net_ms"] = max(0.0, e2e_ms - float(data["service_ms"]) - wait_ms)
         return data
 
     async def health(self, state: NodeState) -> bool:
