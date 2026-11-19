@@ -9,6 +9,7 @@ Newest entries first. Each entry gives the date, who made it, what changed, and 
 
 Things waiting on someone. Remove an item, in the same commit, when it's done.
 
+- **Debayush:** branches `cloud-nodes`, `node-wait-ms` and `electricity-maps` are merged and deleted on GitHub. Start new work from `main` (`git fetch --prune`, then delete the local copies with `git branch -d`). Remove this item when done.
 - **Suryansh:** model the shared network link in bursts (same evaluation, finding 2). The latency model counts the node's CPU queue but not uploads competing for one Wi-Fi link. Plan: count in-flight bytes per link (all of Debayush's nodes share one) and add a bandwidth term. Could also be presented as a stated limitation.
 - **Both:** don't change the running nodes (re-tune, rebuild, recreate, heavy jobs on the Docker laptop) while an evaluation run is in progress. Suryansh announces each run in this list with its start time before starting; Debayush logs node changes here before making them.
 - **Suryansh:** YOLO evaluation, edge2 included again (at 0.10 CPU: yolov8n_320 154 ms, yolov8n_640 594 ms vs the phone's 79 / 146).
@@ -16,6 +17,14 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - **Debayush (nit):** `make_provider()`'s docstring says "Provider for the running scheduler", but the scheduler must not use it (it fetches inline); the project notes already say scripts only. Reword the docstring.
 
 ## 2026-11-19
+
+### Suryansh: cleanup of merged and unused items
+- Deleted on GitHub: branches `cloud-nodes`, `node-wait-ms`, `electricity-maps`. Each had 0 commits not in main, and no open PRs.
+- Deleted locally on Suryansh's laptop (none of it was in git):
+  - local copies of those branches and the three `backup/*-before-strip` branches; each backup's files exist in a commit on main, so only the old trailer messages are gone;
+  - `models/`, a byte-identical copy of `~/Downloads/models_for_debayush.zip`; unzip it again for a one-laptop Docker demo;
+  - test databases in `data/` (results live in the committed `rows.jsonl`; `scheduler.db` is recreated on start);
+  - the aborted partial run.
 
 ### Suryansh: first full policy comparison (bursty × 3, live carbon) — results/20261119_201626_bursty
 - 7 policies × 3 repeats, 3,493 requests, all ok, no retries; live Electricity Maps throughout. Scheduler started normally (main 754cd15).
@@ -114,7 +123,7 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - Added `matplotlib` to requirements.txt.
 
 ### Suryansh: first full comparison aborted (edge2 re-tuned mid-run)
-- Started 19:29 (bursty × 3, live carbon). Debayush began re-tuning edge2 during the run, which changes edge2 and loads the cloud containers' CPU, so policies would have been measured on different setups. Stopped at 19:38 after 2 of 21 policy runs (edge_only 34.6 µg, 177/178 within limit; latency_only 46.6 µg, 175/178). The data is kept locally in `data/` (not committed, not evaluation data).
+- Started 19:29 (bursty × 3, live carbon). Debayush began re-tuning edge2 during the run, which changes edge2 and loads the cloud containers' CPU, so policies would have been measured on different setups. Stopped at 19:38 after 2 of 21 policy runs (edge_only 34.6 µg, 177/178 within limit; latency_only 46.6 µg, 175/178). The partial data was later deleted (not evaluation data).
 - New handoff for both of us: no node changes during an announced run. The comparison re-runs after the edge2 re-tune is committed.
 
 ### Suryansh: evaluation framework (policies, workloads, runner, analysis)
