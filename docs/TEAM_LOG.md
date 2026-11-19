@@ -9,7 +9,6 @@ Newest entries first. Each entry gives the date, who made it, what changed, and 
 
 Things waiting on someone. Remove an item, in the same commit, when it's done.
 
-- **Debayush (do first):** merge `origin/main` into `node-wait-ms` and `electricity-maps` (`git fetch origin && git merge origin/main` on each). Both branches predate this log and the "Team and coordination" section of the project notes, so a session on them can't see the handoffs or the routine. Then add your updates as entries here, on your branch, so they reach main with your PRs.
 - **Debayush:** finish PR #2 (`node-wait-ms`): re-tune edge2 (planned: `THREADS=1`, then `scripts/tune_edge2.py` with 1 s gaps) and commit the result to `docker-compose.yml` and `config.toml` with a TEAM_LOG entry. The 0.13 CPU limit your containers run now exists only on your laptop; GitHub still says 0.22. Until then, edge2 YOLO takes ~10 s, so Suryansh runs YOLO tests without edge2.
 - **Suryansh:** review and merge PR #2 once the re-tune is in. The phone already runs PR #2's `server.py` (deployed from the branch on 2026-11-18); redeploy from main after the merge.
 - **Suryansh:** model the shared network link in bursts (same evaluation, finding 2). The latency model counts the node's CPU queue but not uploads competing for one Wi-Fi link. Plan: count in-flight bytes per link (all of Debayush's nodes share one) and add a bandwidth term. Could also be presented as a stated limitation.
@@ -21,6 +20,11 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
   4. Never commit the key: `.env` only; `.env.example` gets a placeholder.
 
 ## 2026-11-19
+
+### Debayush: main merged into electricity-maps
+- Merged `origin/main` into `electricity-maps` (and into `node-wait-ms`), so both branches have this log and the coordination rules.
+- Kept main's `CarbonIntensityProvider` (background refresh, back-off); `electricity_maps_fetcher` and `make_provider` sit after `static_fetcher`. `.gitignore`: main's version. One test changed for main's rename of `provider._fetch` to `provider.fetch` (`tests/test_carbon_provider.py`). Tests: 52 pass.
+- Not done yet: the `create_app()` wiring (steps 2-4 of the handoff above).
 
 ### Suryansh: Debayush's branches don't have the team log yet
 - Checked on 2026-11-19: `node-wait-ms` (base 79841e5) and `electricity-maps` (base c86d420) were both created before `docs/TEAM_LOG.md` and the coordination section existed. Sessions on those branches read the old project notes. Debayush's 2026-11-18 status reached Suryansh as a pasted message, and its key points were copied into the handoffs by hand.
