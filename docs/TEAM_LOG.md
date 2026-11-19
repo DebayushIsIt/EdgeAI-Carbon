@@ -16,7 +16,7 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - **Both:** don't change the running nodes (re-tune, rebuild, recreate, heavy jobs on the Docker laptop) while an evaluation run is in progress. Suryansh announces each run in this list with its start time before starting; Debayush logs node changes here before making them.
 - **Suryansh:** first full policy comparison on the real setup (`scripts/run_eval.py --profile bursty --repeats 3`, ~70 min, both laptops + phone on the hotspot, background apps closed). Run AFTER Debayush's edge2 re-tune is committed. Live carbon through the temporary launcher until the `electricity-maps` PR is merged.
 - **Suryansh:** YOLO evaluation after the edge2 re-tune.
-- **Suryansh:** sensitivity sweeps (network kWh/GB, k, latency limit, load, idle power) and charts.
+- **Suryansh:** charts for the policy comparison (reuse `evaluation/plotstyle.py`) once the real run exists.
 - **Debayush:** finish live carbon data end to end on `electricity-maps`, then open a PR (Suryansh reviews):
   1. Bring the branch up to date with current `main`. `scheduler/carbon_provider.py` changed on main (see the 2026-11-18 provider entry): keep main's `CarbonIntensityProvider` class and add your `electricity_maps_fetcher` / `make_provider` after `static_fetcher`. Keep main's project notes and TEAM_LOG.
   2. Wire it into the scheduler: in `create_app()` (`scheduler/main.py`), pass `fetcher=electricity_maps_fetcher(key)` when `ELECTRICITY_MAPS_API_KEY` is set, and keep `offline_fetcher` otherwise. Pass only the fetcher: the Engine builds its own provider in background mode. Don't use `make_provider()` in the scheduler; it creates an inline provider that fetches inside requests. It's still fine for scripts.
@@ -24,6 +24,18 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
   4. Never commit the key: `.env` only; `.env.example` gets a placeholder.
 
 ## 2026-11-19
+
+### Suryansh: sensitivity sweeps and charts (offline)
+- `evaluation/sensitivity.py` + `scripts/sensitivity.py`: five sweeps computed with the scheduler's own model (`evaluate()` / `select()`), no devices needed. Output: `results/sensitivity_20261119/` (5 charts, `summary.md` tables, `summary.json`). Static grid defaults from config.toml.
+- Key numbers with today's measured config:
+  - **Network energy crossover: 0.88 Wh/GB** (mobilenetv2). Below it Stockholm is cleaner than the phone; config uses 2.0. For yolov8n_640 it is 2.10 Wh/GB, right at the config value, hence the YOLO near-tie. (Guide's Pi estimate: 0.96.)
+  - **Wall-plug k break-even: 2.83** (mobilenetv2), **1.19** (yolov8n_640); config k = 1.25.
+  - **Latency limit, edges busy (2 s queued):** below 250 ms nothing is feasible (fastest = Mumbai); 250–900 ms only Mumbai; from ~933 ms Stockholm; from 2.5 s the queued phone again. Exact thresholds are in summary.md.
+  - **Idle break-even:** the phone's 0.5 W idle costs 109 µg/s and pays back at **1.2 req/s vs us-east-1** and **2.5 req/s vs Stockholm**, against a capacity of ~17 req/s. (Guide's Pi: 4.7 and 11 req/s.)
+  - **Load (fluid model):** the edges absorb ~33 req/s (phone + Edge 2), then the excess spills to Stockholm. This ignores the shared Wi-Fi link, so it is an upper bound.
+- Charts follow the dataviz method: fixed colour per node, palette validated (all hard checks pass; low-contrast slots get direct labels plus the summary table), checked by rendering and fixing label collisions.
+- `tests/test_sensitivity.py`: crossovers agree with decide() on either side, guide's idle example (472.5 µg/s, 4.66 req/s) reproduced, limit thresholds, fluid model. A break-even k below 1 is reported as "none" (the phone is dirtier even with a lossless charger). 73 tests pass.
+- Added `matplotlib` to requirements.txt.
 
 ### Suryansh: first full comparison aborted (edge2 re-tuned mid-run)
 - Started 19:29 (bursty × 3, live carbon). Debayush began re-tuning edge2 during the run, which changes edge2 and loads the cloud containers' CPU, so policies would have been measured on different setups. Stopped at 19:38 after 2 of 21 policy runs (edge_only 34.6 µg, 177/178 within limit; latency_only 46.6 µg, 175/178). The data is kept locally in `data/` (not committed, not evaluation data).
