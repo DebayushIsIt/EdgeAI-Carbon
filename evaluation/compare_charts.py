@@ -180,16 +180,25 @@ def chart_tradeoff(summary, order, out: Path, sub: str):
         P.marker(ax, x, y, P.INK if p == OURS else P.MUTED, size=10 if p == OURS else 8, zorder=4)
     groups = _group_points([(p, 100 * summary[p]["miss_rate"], summary[p]["mean_ug"]) for p in order],
                            xmax, ymax)
-    label_y = _spread([g["y"] for g in groups], min_gap=0.055 * ymax)
+    label_y = _spread([g["y"] for g in groups], min_gap=0.065 * ymax)
     for g, ly in zip(groups, label_y):
         text = ", ".join(_label(n) for n in g["names"])
         ours = OURS in g["names"]
-        lx = g["x"] + 0.03 * xmax
+        # start the label past this point's horizontal error bar, so the bar never runs through text
+        xerr = max(100 * summary[n]["miss_rate_sd"] if summary[n]["repeats"] > 1 else 0.0 for n in g["names"])
+        lx = g["x"] + xerr + 0.02 * xmax
+        # ...and past any other dot (with its error bar) at about the label's height
+        for o in groups:
+            if o is not g and o["x"] >= g["x"] and abs(o["y"] - ly) < 0.05 * ymax:
+                oerr = max(100 * summary[n]["miss_rate_sd"] if summary[n]["repeats"] > 1 else 0.0
+                           for n in o["names"])
+                lx = max(lx, o["x"] + oerr + 0.02 * xmax)
         if abs(ly - g["y"]) > 1e-9:                      # moved: leader line back to the dot
             ax.plot([g["x"], lx], [g["y"], ly], color=P.AXIS, linewidth=0.8, zorder=3)
         ax.annotate(text, (lx, ly), xytext=(3, 0), textcoords="offset points", va="center",
                     color=P.INK if ours else P.INK_2, fontsize=9,
-                    fontweight="bold" if ours else "normal")
+                    fontweight="bold" if ours else "normal", zorder=6,
+                    bbox=dict(boxstyle="square,pad=0.15", facecolor=P.SURFACE, edgecolor="none"))
     ax.set_xlim(0, xmax)
     ax.set_ylim(0, ymax)
     ax.set_xlabel("Requests over their latency limit (%)")

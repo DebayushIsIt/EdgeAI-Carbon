@@ -33,7 +33,7 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - Ours: 65% below cloud-only, 44% below the grid-only baselines (greenest grid, PRD score), and fewer deadline misses than every baseline except latency_only (which spends 38% more carbon). edge_only is 5 µg cleaner but has a 10 s p95 tail (its queue runs away in bursts) and 2× the spread in misses.
 - Hysteresis question (repeat 1 had ours putting 79% on edge2): across 3 repeats ours misses 13% vs edge_only 16%, and edge_only skews to edge2 too (68%), so the skew comes from edge2 looking faster in the latency estimates (the phone's learned RTT runs higher), not from hysteresis. No fix needed now; noted as future work (tie-break equal-carbon nodes on latency).
 - 250 ms limit is the hard case for everyone (ours 34% over, same as edge_only); that's the shared Wi-Fi link (finding 2).
-- Charts in `charts/`; the trade-off chart's labels cross some error bars, polish later.
+- Charts in `charts/`. Trade-off chart labels fixed: each label starts past its own error bar and past any other dot at the same height, on a background, with leader lines when moved.
 
 ### Suryansh: PR #3 merged (live Electricity Maps in the scheduler)
 - Reviewed PR #3:
