@@ -3,4 +3,5 @@ httpx
 matplotlib
 pytest
 python-dotenv
+streamlit
 uvicorn

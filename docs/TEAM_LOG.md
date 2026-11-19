@@ -18,6 +18,18 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 
 ## 2026-11-19
 
+### Suryansh: live dashboard with demo panel
+- `dashboard/app.py` (Streamlit; run with `.venv/Scripts/python -m streamlit run dashboard/app.py`, http://localhost:8501), refreshing every 10 s:
+  - Filters in one row: time window and policy.
+  - Headline numbers: requests served, µg CO2 per inference, saving vs cloud-only, share within limit, decision time. The saving uses each decision's own us_east_1 candidate, so it compares the same requests.
+  - Node table: up/down, queue, learned RTT and service time, live grid intensity and carbon-data tier.
+  - Charts in the shared node colours: carbon per request over time, and where requests went.
+  - Latest decisions table: policy, node, why, limit, latency, µg, carbon tier, attempts.
+  - Sidebar demo panel: model, latency limit and policy; Send 1 or a burst of 5–60; shows what happened.
+- `dashboard/data.py` holds the read-only queries (tested in `tests/test_dashboard.py`). `evaluation/palette.py` holds the node colours shared by dashboard and report charts. `.streamlit/config.toml` sets the light theme.
+- Checked in the browser against the real scheduler with 5 local fake nodes: live data, the demo panel's Send 1, axis and label fixes. 82 tests pass. `streamlit` added to requirements.txt.
+- Debayush: nothing required. The dashboard is mine (it was unassigned). Run it on the scheduler laptop for the demo.
+
 ### Suryansh: cleanup of merged and unused items
 - Deleted on GitHub: branches `cloud-nodes`, `node-wait-ms`, `electricity-maps`. Each had 0 commits not in main, and no open PRs.
 - Deleted locally on Suryansh's laptop (none of it was in git):

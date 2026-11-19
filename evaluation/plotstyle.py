@@ -29,16 +29,7 @@ GRID = "#e1e0d9"
 AXIS = "#c3c2b7"
 BAND = "#f0efec"          # neutral wash for annotated regions
 
-# colour follows the entity, in fixed slot order
-NODE_COLOR = {
-    "edge1": "#2a78d6",      # slot 1 blue    - the phone
-    "mumbai": "#eb6834",     # slot 2 orange
-    "us_east_1": "#1baf7a",  # slot 3 aqua
-    "stockholm": "#eda100",  # slot 4 yellow
-    "edge2": "#e87ba4",      # slot 5 magenta
-}
-NODE_LABEL = {"edge1": "Phone (edge1)", "edge2": "Edge 2", "mumbai": "Mumbai",
-              "us_east_1": "us-east-1", "stockholm": "Stockholm"}
+from .palette import NODE_COLOR, NODE_LABEL  # noqa: E402,F401  (colour follows the node)
 
 
 def setup() -> None:
