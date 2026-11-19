@@ -9,6 +9,7 @@ Newest entries first. Each entry gives the date, who made it, what changed, and 
 
 Things waiting on someone. Remove an item, in the same commit, when it's done.
 
+- **RUN IN PROGRESS (2026-11-19, from 20:12 IST, ~70 min):** full policy comparison (bursty × 3). **Debayush: don't change, rebuild, recreate or load the Docker nodes or your laptop until this item is removed.**
 - **Suryansh:** model the shared network link in bursts (same evaluation, finding 2). The latency model counts the node's CPU queue but not uploads competing for one Wi-Fi link. Plan: count in-flight bytes per link (all of Debayush's nodes share one) and add a bandwidth term. Could also be presented as a stated limitation.
 - **Both:** don't change the running nodes (re-tune, rebuild, recreate, heavy jobs on the Docker laptop) while an evaluation run is in progress. Suryansh announces each run in this list with its start time before starting; Debayush logs node changes here before making them.
 - **Suryansh:** first full policy comparison on the real setup (`scripts/run_eval.py --profile bursty --repeats 3`, ~70 min, both laptops + phone on the hotspot, background apps closed). Unblocked: the edge2 re-tune is merged (PR #2). Start the scheduler normally (`uvicorn scheduler.main:app`); live carbon is built in since PR #3.
