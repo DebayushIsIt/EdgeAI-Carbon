@@ -9,8 +9,7 @@ Newest entries first. Each entry gives the date, who made it, what changed, and 
 
 Things waiting on someone. Remove an item, in the same commit, when it's done.
 
-- **Debayush:** finish PR #2 (`node-wait-ms`): re-tune edge2 (planned: `THREADS=1`, then `scripts/tune_edge2.py` with 1 s gaps) and commit the result to `docker-compose.yml` and `config.toml` with a TEAM_LOG entry. The 0.13 CPU limit your containers run now exists only on your laptop; GitHub still says 0.22. Until then, edge2 YOLO takes ~10 s, so Suryansh runs YOLO tests without edge2.
-- **Suryansh:** review and merge PR #2 once the re-tune is in. The phone already runs PR #2's `server.py` (deployed from the branch on 2026-11-18); redeploy from main after the merge.
+- **Suryansh:** review and merge PR #2: the edge2 re-tune is in (0.10 CPU, `THREADS=1`; see the 2026-11-19 entry). Merge it before the full comparison, since it changes edge2's `service_ms` baselines in config.toml. The phone already runs PR #2's `server.py` (deployed from the branch on 2026-11-18); redeploy from main after the merge.
 - **Suryansh:** model the shared network link in bursts (same evaluation, finding 2). The latency model counts the node's CPU queue but not uploads competing for one Wi-Fi link. Plan: count in-flight bytes per link (all of Debayush's nodes share one) and add a bandwidth term. Could also be presented as a stated limitation.
 - **Both:** don't change the running nodes (re-tune, rebuild, recreate, heavy jobs on the Docker laptop) while an evaluation run is in progress. Suryansh announces each run in this list with its start time before starting; Debayush logs node changes here before making them.
 - **Suryansh:** first full policy comparison on the real setup (`scripts/run_eval.py --profile bursty --repeats 3`, ~70 min, both laptops + phone on the hotspot, background apps closed). Run AFTER Debayush's edge2 re-tune is committed. Live carbon through the temporary launcher until the `electricity-maps` PR is merged.
@@ -23,6 +22,23 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
   4. Never commit the key: `.env` only; `.env.example` gets a placeholder.
 
 ## 2026-11-19
+
+### Debayush: edge2 re-tuned with one thread: 0.10 CPU (PR #2)
+- Ran on Debayush's laptop 19:40-19:50 IST, plugged in, high-performance mode. **This overlapped Suryansh's comparison run (started 19:29) and is why it was aborted.** From now on node changes get logged here first, per the new "Both" handoff.
+- `docker-compose.yml`: edge2 `THREADS: "1"` (commit 99b3416; the clouds keep 2) and `cpu_quota` 2200 → **1000** (0.10 CPU, 10 ms period). Rebuilt edge2 on the laptop with `docker compose up -d --force-recreate edge2`; `/health` shows `"threads":1`.
+- Tuner (`scripts/tune_edge2.py --tol 0.05`, 1 s gaps, n=40 per step): 0.50 → 7 ms, 0.22 → 22, 0.15 → 38, 0.12 → 52, 0.11 → 56, 0.10 → 56-66 ms. Smooth this time, unlike the 0.12/0.13 cliff with 2 threads. Didn't get within 5% in 8 steps and kept 0.10. Full log: `measurements/edge2_retune_20261119.log`.
+- edge2 at 0.10 CPU vs the phone (p50 ms):
+
+  | | phone | edge2 | file |
+  |---|---|---|---|
+  | mobilenetv2, 1 s gaps | 61 | 65.8 (p95 85.7) | `measurements/edge2_mobilenetv2_t1_gap1s_20261119_194954.json` |
+  | mobilenetv2, back-to-back | 30 | 79.6 (p95 159.3) | `measurements/edge2_mobilenetv2_t1_20261119_195006.json` |
+  | yolov8n_320, 1 s gaps | 79 | 154.3 | tuner log (n=40) |
+  | yolov8n_640, 1 s gaps | 146 | 593.8 | tuner log (n=40) |
+
+- `config.toml` (edge2 only): `service_ms` baselines now 65.8 / 154.3 / 593.8 with their sources, and the CPU-limit comment rewritten with both known limitations (matches the phone only with gaps; YOLO 2-4x slower). `rtt_ms` unchanged; it's measured from the scheduler's laptop.
+- Also merged current `origin/main` (sensitivity sweeps) into `node-wait-ms`; only this log conflicted. 73 tests pass.
+- Suryansh: merge PR #2, then re-run the comparison. The YOLO evaluation can include edge2 again.
 
 ### Suryansh: sensitivity sweeps and charts (offline)
 - `evaluation/sensitivity.py` + `scripts/sensitivity.py`: five sweeps computed with the scheduler's own model (`evaluate()` / `select()`), no devices needed. Output: `results/sensitivity_20261119/` (5 charts, `summary.md` tables, `summary.json`). Static grid defaults from config.toml.

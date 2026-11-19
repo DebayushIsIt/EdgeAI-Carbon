@@ -22,7 +22,8 @@ services:
     # service time matches edge1. A 10 ms period (not Docker's 100 ms default)
     # throttles evenly within one inference instead of stalling it.
     cpu_period: 10000
-    cpu_quota: 2200            # 0.22 CPU, tuned 2026-11-18 (mobilenetv2 60.3 ms vs phone 60 ms)
+    cpu_quota: 1000            # 0.10 CPU with THREADS=1, tuned 2026-11-19 with 1 s gaps
+                               # (mobilenetv2 65.8 ms vs phone 60 ms; laptop plugged in, high-performance mode)
     environment:
       <<: *env
       NODE_NAME: edge2
