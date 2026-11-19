@@ -1,0 +1,2275 @@
+{
+ "generated": "2026-11-19T19:56:26",
+ "git_commit": "dcf3b82",
+ "grid_g_per_kwh": {
+  "IN-SO": 630.0,
+  "IN-WE": 660.0,
+  "US-MIDA-PJM": 390.0,
+  "SE-SE3": 35.0
+ },
+ "network": {
+  "model": "mobilenetv2",
+  "nodes": [
+   "edge1",
+   "mumbai",
+   "us_east_1",
+   "stockholm"
+  ],
+  "rows": [
+   {
+    "wh_per_gb": 0.0,
+    "edge1": 35.4375,
+    "mumbai": 6.087685999999999,
+    "us_east_1": 3.597268999999999,
+    "stockholm": 0.32283183333333326,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 0.1,
+    "edge1": 35.4375,
+    "mumbai": 13.827686,
+    "us_east_1": 9.717268999999998,
+    "stockholm": 4.312831833333333,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 0.2,
+    "edge1": 35.4375,
+    "mumbai": 21.567686,
+    "us_east_1": 15.837269,
+    "stockholm": 8.302831833333334,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 0.30000000000000004,
+    "edge1": 35.4375,
+    "mumbai": 29.307686,
+    "us_east_1": 21.957268999999997,
+    "stockholm": 12.292831833333334,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 0.4,
+    "edge1": 35.4375,
+    "mumbai": 37.047686,
+    "us_east_1": 28.077269,
+    "stockholm": 16.282831833333333,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 0.5,
+    "edge1": 35.4375,
+    "mumbai": 44.787686,
+    "us_east_1": 34.197269,
+    "stockholm": 20.272831833333335,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 0.6000000000000001,
+    "edge1": 35.4375,
+    "mumbai": 52.527686,
+    "us_east_1": 40.317268999999996,
+    "stockholm": 24.262831833333333,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 0.7000000000000001,
+    "edge1": 35.4375,
+    "mumbai": 60.267686000000005,
+    "us_east_1": 46.437269,
+    "stockholm": 28.252831833333335,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 0.8,
+    "edge1": 35.4375,
+    "mumbai": 68.007686,
+    "us_east_1": 52.557269,
+    "stockholm": 32.242831833333334,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 0.9,
+    "edge1": 35.4375,
+    "mumbai": 75.747686,
+    "us_east_1": 58.67726899999999,
+    "stockholm": 36.23283183333333,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 1.0,
+    "edge1": 35.4375,
+    "mumbai": 83.48768600000001,
+    "us_east_1": 64.797269,
+    "stockholm": 40.22283183333334,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 1.1,
+    "edge1": 35.4375,
+    "mumbai": 91.227686,
+    "us_east_1": 70.917269,
+    "stockholm": 44.21283183333334,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 1.2000000000000002,
+    "edge1": 35.4375,
+    "mumbai": 98.96768600000001,
+    "us_east_1": 77.037269,
+    "stockholm": 48.202831833333335,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 1.3,
+    "edge1": 35.4375,
+    "mumbai": 106.707686,
+    "us_east_1": 83.157269,
+    "stockholm": 52.19283183333333,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 1.4000000000000001,
+    "edge1": 35.4375,
+    "mumbai": 114.44768600000002,
+    "us_east_1": 89.277269,
+    "stockholm": 56.18283183333334,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 1.5,
+    "edge1": 35.4375,
+    "mumbai": 122.18768600000001,
+    "us_east_1": 95.397269,
+    "stockholm": 60.17283183333333,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 1.6,
+    "edge1": 35.4375,
+    "mumbai": 129.927686,
+    "us_east_1": 101.517269,
+    "stockholm": 64.16283183333334,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 1.7000000000000002,
+    "edge1": 35.4375,
+    "mumbai": 137.667686,
+    "us_east_1": 107.637269,
+    "stockholm": 68.15283183333334,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 1.8,
+    "edge1": 35.4375,
+    "mumbai": 145.40768599999998,
+    "us_east_1": 113.75726899999998,
+    "stockholm": 72.14283183333333,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 1.9000000000000001,
+    "edge1": 35.4375,
+    "mumbai": 153.147686,
+    "us_east_1": 119.87726900000001,
+    "stockholm": 76.13283183333336,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 2.0,
+    "edge1": 35.4375,
+    "mumbai": 160.887686,
+    "us_east_1": 125.997269,
+    "stockholm": 80.12283183333335,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 2.1,
+    "edge1": 35.4375,
+    "mumbai": 168.627686,
+    "us_east_1": 132.11726900000002,
+    "stockholm": 84.11283183333336,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 2.2,
+    "edge1": 35.4375,
+    "mumbai": 176.367686,
+    "us_east_1": 138.23726900000003,
+    "stockholm": 88.10283183333335,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 2.3000000000000003,
+    "edge1": 35.4375,
+    "mumbai": 184.107686,
+    "us_east_1": 144.35726900000003,
+    "stockholm": 92.09283183333336,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 2.4000000000000004,
+    "edge1": 35.4375,
+    "mumbai": 191.847686,
+    "us_east_1": 150.477269,
+    "stockholm": 96.08283183333334,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 2.5,
+    "edge1": 35.4375,
+    "mumbai": 199.587686,
+    "us_east_1": 156.59726900000004,
+    "stockholm": 100.07283183333334,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 2.6,
+    "edge1": 35.4375,
+    "mumbai": 207.32768599999997,
+    "us_east_1": 162.71726900000002,
+    "stockholm": 104.06283183333333,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 2.7,
+    "edge1": 35.4375,
+    "mumbai": 215.067686,
+    "us_east_1": 168.83726900000002,
+    "stockholm": 108.05283183333334,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 2.8000000000000003,
+    "edge1": 35.4375,
+    "mumbai": 222.80768600000002,
+    "us_east_1": 174.95726900000003,
+    "stockholm": 112.04283183333335,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 2.9000000000000004,
+    "edge1": 35.4375,
+    "mumbai": 230.547686,
+    "us_east_1": 181.07726900000003,
+    "stockholm": 116.03283183333335,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.0,
+    "edge1": 35.4375,
+    "mumbai": 238.287686,
+    "us_east_1": 187.197269,
+    "stockholm": 120.02283183333334,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.1,
+    "edge1": 35.4375,
+    "mumbai": 246.027686,
+    "us_east_1": 193.317269,
+    "stockholm": 124.01283183333334,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.2,
+    "edge1": 35.4375,
+    "mumbai": 253.767686,
+    "us_east_1": 199.43726900000001,
+    "stockholm": 128.00283183333335,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.3000000000000003,
+    "edge1": 35.4375,
+    "mumbai": 261.50768600000004,
+    "us_east_1": 205.55726900000005,
+    "stockholm": 131.99283183333336,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.4000000000000004,
+    "edge1": 35.4375,
+    "mumbai": 269.24768600000004,
+    "us_east_1": 211.67726900000002,
+    "stockholm": 135.98283183333334,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.5,
+    "edge1": 35.4375,
+    "mumbai": 276.987686,
+    "us_east_1": 217.797269,
+    "stockholm": 139.97283183333334,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.6,
+    "edge1": 35.4375,
+    "mumbai": 284.727686,
+    "us_east_1": 223.91726899999998,
+    "stockholm": 143.96283183333333,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.7,
+    "edge1": 35.4375,
+    "mumbai": 292.467686,
+    "us_east_1": 230.037269,
+    "stockholm": 147.95283183333333,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.8000000000000003,
+    "edge1": 35.4375,
+    "mumbai": 300.207686,
+    "us_east_1": 236.15726900000004,
+    "stockholm": 151.94283183333337,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.9000000000000004,
+    "edge1": 35.4375,
+    "mumbai": 307.94768600000003,
+    "us_east_1": 242.27726900000005,
+    "stockholm": 155.93283183333338,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 4.0,
+    "edge1": 35.4375,
+    "mumbai": 315.68768600000004,
+    "us_east_1": 248.39726900000002,
+    "stockholm": 159.92283183333336,
+    "chosen": "edge1"
+   }
+  ],
+  "crossover_wh_per_gb": 0.8800668713450291,
+  "configured_wh_per_gb": 2.0
+ },
+ "network_yolo": {
+  "model": "yolov8n_640",
+  "nodes": [
+   "edge1",
+   "mumbai",
+   "us_east_1",
+   "stockholm"
+  ],
+  "rows": [
+   {
+    "wh_per_gb": 0.0,
+    "edge1": 86.23125,
+    "mumbai": 44.10700799999999,
+    "us_east_1": 27.692183999999997,
+    "stockholm": 2.3450991666666665,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 0.1,
+    "edge1": 86.23125,
+    "mumbai": 51.847007999999995,
+    "us_east_1": 33.812183999999995,
+    "stockholm": 6.335099166666667,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 0.2,
+    "edge1": 86.23125,
+    "mumbai": 59.587008,
+    "us_east_1": 39.932184,
+    "stockholm": 10.325099166666668,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 0.30000000000000004,
+    "edge1": 86.23125,
+    "mumbai": 67.32700799999999,
+    "us_east_1": 46.052184,
+    "stockholm": 14.315099166666666,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 0.4,
+    "edge1": 86.23125,
+    "mumbai": 75.06700799999999,
+    "us_east_1": 52.172184,
+    "stockholm": 18.30509916666667,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 0.5,
+    "edge1": 86.23125,
+    "mumbai": 82.807008,
+    "us_east_1": 58.292184,
+    "stockholm": 22.29509916666667,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 0.6000000000000001,
+    "edge1": 86.23125,
+    "mumbai": 90.547008,
+    "us_east_1": 64.412184,
+    "stockholm": 26.28509916666667,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 0.7000000000000001,
+    "edge1": 86.23125,
+    "mumbai": 98.287008,
+    "us_east_1": 70.532184,
+    "stockholm": 30.27509916666667,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 0.8,
+    "edge1": 86.23125,
+    "mumbai": 106.027008,
+    "us_east_1": 76.652184,
+    "stockholm": 34.265099166666666,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 0.9,
+    "edge1": 86.23125,
+    "mumbai": 113.76700799999999,
+    "us_east_1": 82.77218399999998,
+    "stockholm": 38.25509916666666,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 1.0,
+    "edge1": 86.23125,
+    "mumbai": 121.507008,
+    "us_east_1": 88.892184,
+    "stockholm": 42.24509916666667,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 1.1,
+    "edge1": 86.23125,
+    "mumbai": 129.247008,
+    "us_east_1": 95.012184,
+    "stockholm": 46.23509916666667,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 1.2000000000000002,
+    "edge1": 86.23125,
+    "mumbai": 136.987008,
+    "us_east_1": 101.132184,
+    "stockholm": 50.225099166666666,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 1.3,
+    "edge1": 86.23125,
+    "mumbai": 144.72700799999998,
+    "us_east_1": 107.252184,
+    "stockholm": 54.21509916666666,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 1.4000000000000001,
+    "edge1": 86.23125,
+    "mumbai": 152.46700800000002,
+    "us_east_1": 113.372184,
+    "stockholm": 58.20509916666667,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 1.5,
+    "edge1": 86.23125,
+    "mumbai": 160.207008,
+    "us_east_1": 119.492184,
+    "stockholm": 62.195099166666665,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 1.6,
+    "edge1": 86.23125,
+    "mumbai": 167.94700799999998,
+    "us_east_1": 125.612184,
+    "stockholm": 66.18509916666667,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 1.7000000000000002,
+    "edge1": 86.23125,
+    "mumbai": 175.687008,
+    "us_east_1": 131.73218400000002,
+    "stockholm": 70.17509916666667,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 1.8,
+    "edge1": 86.23125,
+    "mumbai": 183.427008,
+    "us_east_1": 137.85218399999997,
+    "stockholm": 74.16509916666666,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 1.9000000000000001,
+    "edge1": 86.23125,
+    "mumbai": 191.167008,
+    "us_east_1": 143.97218400000003,
+    "stockholm": 78.15509916666669,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 2.0,
+    "edge1": 86.23125,
+    "mumbai": 198.90700800000002,
+    "us_east_1": 150.092184,
+    "stockholm": 82.14509916666668,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 2.1,
+    "edge1": 86.23125,
+    "mumbai": 206.64700800000003,
+    "us_east_1": 156.212184,
+    "stockholm": 86.13509916666669,
+    "chosen": "stockholm"
+   },
+   {
+    "wh_per_gb": 2.2,
+    "edge1": 86.23125,
+    "mumbai": 214.38700799999998,
+    "us_east_1": 162.332184,
+    "stockholm": 90.12509916666669,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 2.3000000000000003,
+    "edge1": 86.23125,
+    "mumbai": 222.127008,
+    "us_east_1": 168.45218400000002,
+    "stockholm": 94.1150991666667,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 2.4000000000000004,
+    "edge1": 86.23125,
+    "mumbai": 229.867008,
+    "us_east_1": 174.572184,
+    "stockholm": 98.10509916666668,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 2.5,
+    "edge1": 86.23125,
+    "mumbai": 237.607008,
+    "us_east_1": 180.69218400000003,
+    "stockholm": 102.09509916666667,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 2.6,
+    "edge1": 86.23125,
+    "mumbai": 245.34700799999996,
+    "us_east_1": 186.812184,
+    "stockholm": 106.08509916666667,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 2.7,
+    "edge1": 86.23125,
+    "mumbai": 253.08700800000003,
+    "us_east_1": 192.932184,
+    "stockholm": 110.07509916666667,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 2.8000000000000003,
+    "edge1": 86.23125,
+    "mumbai": 260.82700800000003,
+    "us_east_1": 199.052184,
+    "stockholm": 114.06509916666668,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 2.9000000000000004,
+    "edge1": 86.23125,
+    "mumbai": 268.567008,
+    "us_east_1": 205.17218400000002,
+    "stockholm": 118.05509916666668,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.0,
+    "edge1": 86.23125,
+    "mumbai": 276.307008,
+    "us_east_1": 211.292184,
+    "stockholm": 122.04509916666667,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.1,
+    "edge1": 86.23125,
+    "mumbai": 284.047008,
+    "us_east_1": 217.412184,
+    "stockholm": 126.03509916666667,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.2,
+    "edge1": 86.23125,
+    "mumbai": 291.787008,
+    "us_east_1": 223.532184,
+    "stockholm": 130.02509916666668,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.3000000000000003,
+    "edge1": 86.23125,
+    "mumbai": 299.527008,
+    "us_east_1": 229.65218400000003,
+    "stockholm": 134.0150991666667,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.4000000000000004,
+    "edge1": 86.23125,
+    "mumbai": 307.26700800000003,
+    "us_east_1": 235.772184,
+    "stockholm": 138.00509916666667,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.5,
+    "edge1": 86.23125,
+    "mumbai": 315.007008,
+    "us_east_1": 241.892184,
+    "stockholm": 141.99509916666668,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.6,
+    "edge1": 86.23125,
+    "mumbai": 322.747008,
+    "us_east_1": 248.01218399999996,
+    "stockholm": 145.98509916666666,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.7,
+    "edge1": 86.23125,
+    "mumbai": 330.487008,
+    "us_east_1": 254.132184,
+    "stockholm": 149.97509916666667,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.8000000000000003,
+    "edge1": 86.23125,
+    "mumbai": 338.227008,
+    "us_east_1": 260.25218400000006,
+    "stockholm": 153.9650991666667,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 3.9000000000000004,
+    "edge1": 86.23125,
+    "mumbai": 345.967008,
+    "us_east_1": 266.37218400000006,
+    "stockholm": 157.9550991666667,
+    "chosen": "edge1"
+   },
+   {
+    "wh_per_gb": 4.0,
+    "edge1": 86.23125,
+    "mumbai": 353.70700800000003,
+    "us_east_1": 272.492184,
+    "stockholm": 161.9450991666667,
+    "chosen": "edge1"
+   }
+  ],
+  "crossover_wh_per_gb": 2.102409795321637,
+  "configured_wh_per_gb": 2.0
+ },
+ "k": {
+  "mobilenetv2": {
+   "rows": [
+    {
+     "k": 1.0,
+     "edge1": 28.35,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.05,
+     "edge1": 29.7675,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.1,
+     "edge1": 31.185000000000006,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.15,
+     "edge1": 32.6025,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.2,
+     "edge1": 34.019999999999996,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.25,
+     "edge1": 35.4375,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.3,
+     "edge1": 36.855,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.35,
+     "edge1": 38.27250000000001,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.4,
+     "edge1": 39.690000000000005,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.45,
+     "edge1": 41.107499999999995,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.5,
+     "edge1": 42.525,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.55,
+     "edge1": 43.942499999999995,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.6,
+     "edge1": 45.36000000000001,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.65,
+     "edge1": 46.777499999999996,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.7000000000000002,
+     "edge1": 48.195,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.75,
+     "edge1": 49.612500000000004,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.8,
+     "edge1": 51.03000000000001,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.85,
+     "edge1": 52.4475,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.9,
+     "edge1": 53.865,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 1.9500000000000002,
+     "edge1": 55.2825,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.0,
+     "edge1": 56.7,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.05,
+     "edge1": 58.1175,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.1,
+     "edge1": 59.535,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.1500000000000004,
+     "edge1": 60.95250000000001,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.2,
+     "edge1": 62.37000000000001,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.25,
+     "edge1": 63.787499999999994,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.3,
+     "edge1": 65.205,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.35,
+     "edge1": 66.6225,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.4000000000000004,
+     "edge1": 68.04,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.45,
+     "edge1": 69.45750000000001,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.5,
+     "edge1": 70.875,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.55,
+     "edge1": 72.29249999999999,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.6,
+     "edge1": 73.71,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.6500000000000004,
+     "edge1": 75.12750000000001,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.7,
+     "edge1": 76.54500000000002,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.75,
+     "edge1": 77.9625,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.8,
+     "edge1": 79.38000000000001,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.85,
+     "edge1": 80.79750000000001,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.9000000000000004,
+     "edge1": 82.21500000000002,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 2.95,
+     "edge1": 83.63250000000001,
+     "stockholm": 80.12283183333335
+    },
+    {
+     "k": 3.0,
+     "edge1": 85.05,
+     "stockholm": 80.12283183333335
+    }
+   ],
+   "break_even_k": 2.8262021810699594,
+   "phone_cleaner_at_k1": true,
+   "configured_k": 1.25
+  },
+  "yolov8n_640": {
+   "rows": [
+    {
+     "k": 1.0,
+     "edge1": 68.985,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.05,
+     "edge1": 72.43425,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.1,
+     "edge1": 75.88350000000001,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.15,
+     "edge1": 79.33274999999999,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.2,
+     "edge1": 82.782,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.25,
+     "edge1": 86.23125,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.3,
+     "edge1": 89.68050000000001,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.35,
+     "edge1": 93.12975,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.4,
+     "edge1": 96.57899999999998,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.45,
+     "edge1": 100.02824999999999,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.5,
+     "edge1": 103.47749999999998,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.55,
+     "edge1": 106.92675,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.6,
+     "edge1": 110.376,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.65,
+     "edge1": 113.82525,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.7000000000000002,
+     "edge1": 117.27450000000002,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.75,
+     "edge1": 120.72374999999998,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.8,
+     "edge1": 124.17299999999999,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.85,
+     "edge1": 127.62225,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.9,
+     "edge1": 131.0715,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 1.9500000000000002,
+     "edge1": 134.52075000000002,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.0,
+     "edge1": 137.97,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.05,
+     "edge1": 141.41924999999998,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.1,
+     "edge1": 144.8685,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.1500000000000004,
+     "edge1": 148.31775000000002,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.2,
+     "edge1": 151.76700000000002,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.25,
+     "edge1": 155.21625,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.3,
+     "edge1": 158.66549999999998,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.35,
+     "edge1": 162.11475000000002,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.4000000000000004,
+     "edge1": 165.56400000000002,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.45,
+     "edge1": 169.01325,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.5,
+     "edge1": 172.4625,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.55,
+     "edge1": 175.91174999999998,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.6,
+     "edge1": 179.36100000000002,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.6500000000000004,
+     "edge1": 182.81025000000002,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.7,
+     "edge1": 186.2595,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.75,
+     "edge1": 189.70875,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.8,
+     "edge1": 193.15799999999996,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.85,
+     "edge1": 196.60725,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.9000000000000004,
+     "edge1": 200.05650000000003,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 2.95,
+     "edge1": 203.50574999999998,
+     "stockholm": 82.14509916666668
+    },
+    {
+     "k": 3.0,
+     "edge1": 206.95499999999996,
+     "stockholm": 82.14509916666668
+    }
+   ],
+   "break_even_k": 1.1907675460848979,
+   "phone_cleaner_at_k1": true,
+   "configured_k": 1.25
+  }
+ },
+ "limit": {
+  "model": "mobilenetv2",
+  "busy_work_ms": 2000,
+  "rows": [
+   {
+    "limit_ms": 50,
+    "idle_node": "edge1",
+    "idle_ug": 35.4375,
+    "idle_feasible": false,
+    "busy_node": "mumbai",
+    "busy_ug": 160.887686,
+    "busy_feasible": false
+   },
+   {
+    "limit_ms": 75,
+    "idle_node": "edge1",
+    "idle_ug": 35.4375,
+    "idle_feasible": false,
+    "busy_node": "mumbai",
+    "busy_ug": 160.887686,
+    "busy_feasible": false
+   },
+   {
+    "limit_ms": 100,
+    "idle_node": "edge1",
+    "idle_ug": 35.4375,
+    "idle_feasible": false,
+    "busy_node": "mumbai",
+    "busy_ug": 160.887686,
+    "busy_feasible": false
+   },
+   {
+    "limit_ms": 150,
+    "idle_node": "edge1",
+    "idle_ug": 35.4375,
+    "idle_feasible": true,
+    "busy_node": "mumbai",
+    "busy_ug": 160.887686,
+    "busy_feasible": false
+   },
+   {
+    "limit_ms": 200,
+    "idle_node": "edge1",
+    "idle_ug": 35.4375,
+    "idle_feasible": true,
+    "busy_node": "mumbai",
+    "busy_ug": 160.887686,
+    "busy_feasible": false
+   },
+   {
+    "limit_ms": 250,
+    "idle_node": "edge1",
+    "idle_ug": 35.4375,
+    "idle_feasible": true,
+    "busy_node": "mumbai",
+    "busy_ug": 160.887686,
+    "busy_feasible": true
+   },
+   {
+    "limit_ms": 300,
+    "idle_node": "edge1",
+    "idle_ug": 35.4375,
+    "idle_feasible": true,
+    "busy_node": "mumbai",
+    "busy_ug": 160.887686,
+    "busy_feasible": true
+   },
+   {
+    "limit_ms": 400,
+    "idle_node": "edge1",
+    "idle_ug": 35.4375,
+    "idle_feasible": true,
+    "busy_node": "mumbai",
+    "busy_ug": 160.887686,
+    "busy_feasible": true
+   },
+   {
+    "limit_ms": 500,
+    "idle_node": "edge1",
+    "idle_ug": 35.4375,
+    "idle_feasible": true,
+    "busy_node": "mumbai",
+    "busy_ug": 160.887686,
+    "busy_feasible": true
+   },
+   {
+    "limit_ms": 700,
+    "idle_node": "edge1",
+    "idle_ug": 35.4375,
+    "idle_feasible": true,
+    "busy_node": "mumbai",
+    "busy_ug": 160.887686,
+    "busy_feasible": true
+   },
+   {
+    "limit_ms": 900,
+    "idle_node": "edge1",
+    "idle_ug": 35.4375,
+    "idle_feasible": true,
+    "busy_node": "mumbai",
+    "busy_ug": 160.887686,
+    "busy_feasible": true
+   },
+   {
+    "limit_ms": 1000,
+    "idle_node": "edge1",
+    "idle_ug": 35.4375,
+    "idle_feasible": true,
+    "busy_node": "stockholm",
+    "busy_ug": 80.12283183333335,
+    "busy_feasible": true
+   },
+   {
+    "limit_ms": 1200,
+    "idle_node": "edge1",
+    "idle_ug": 35.4375,
+    "idle_feasible": true,
+    "busy_node": "stockholm",
+    "busy_ug": 80.12283183333335,
+    "busy_feasible": true
+   },
+   {
+    "limit_ms": 1500,
+    "idle_node": "edge1",
+    "idle_ug": 35.4375,
+    "idle_feasible": true,
+    "busy_node": "stockholm",
+    "busy_ug": 80.12283183333335,
+    "busy_feasible": true
+   },
+   {
+    "limit_ms": 2000,
+    "idle_node": "edge1",
+    "idle_ug": 35.4375,
+    "idle_feasible": true,
+    "busy_node": "stockholm",
+    "busy_ug": 80.12283183333335,
+    "busy_feasible": true
+   },
+   {
+    "limit_ms": 2500,
+    "idle_node": "edge1",
+    "idle_ug": 35.4375,
+    "idle_feasible": true,
+    "busy_node": "edge1",
+    "busy_ug": 35.4375,
+    "busy_feasible": true
+   },
+   {
+    "limit_ms": 3000,
+    "idle_node": "edge1",
+    "idle_ug": 35.4375,
+    "idle_feasible": true,
+    "busy_node": "edge1",
+    "busy_ug": 35.4375,
+    "busy_feasible": true
+   }
+  ],
+  "feasible_from_ms": {
+   "idle": {
+    "edge1": 107.77777777777777,
+    "edge2": 129.22222222222223,
+    "mumbai": 210.33333333333334,
+    "us_east_1": 1002.5555555555554,
+    "stockholm": 931.4444444444443
+   },
+   "busy": {
+    "edge1": 2307.777777777778,
+    "edge2": 2340.222222222222,
+    "mumbai": 210.33333333333334,
+    "us_east_1": 1002.5555555555554,
+    "stockholm": 931.4444444444443
+   }
+  }
+ },
+ "load": {
+  "model": "mobilenetv2",
+  "limit_ms": 1000,
+  "rows": [
+   {
+    "rate": 0.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 0.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 0.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 1.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 1.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 1.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 1.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 2.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 2.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 2.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 2.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 3.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 3.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 3.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 3.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 4.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 4.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 4.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 4.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 5.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 5.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 5.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 5.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 6.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 6.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 6.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 6.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 7.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 7.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 7.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 7.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 8.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 8.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 8.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 8.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 9.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 9.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 9.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 9.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 10.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 10.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 10.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 10.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 11.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 11.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 11.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 11.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 12.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 12.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 12.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 12.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 13.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 13.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 13.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 13.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 14.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 14.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 14.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 14.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 15.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 15.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 15.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 15.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 16.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 16.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 16.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 16.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 17.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 17.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 17.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 17.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 18.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 18.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 18.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 18.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 19.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 19.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 19.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 19.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 20.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 20.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 20.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 20.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 21.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 21.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 21.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 21.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 22.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 22.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 22.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 22.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 23.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 23.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 23.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 23.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 24.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 24.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 24.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 24.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 25.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 25.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 25.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 25.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 26.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 26.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 26.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 26.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 27.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 27.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 27.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 27.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 28.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 28.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 28.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 28.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 29.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 29.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 29.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 29.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 30.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 30.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 30.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 30.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 31.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 31.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 31.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 31.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 32.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 32.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 32.5,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 32.75,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 33.0,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 33.25,
+    "carbon_aware_ug": 35.525872817955104,
+    "edge_share": 1.0
+   },
+   {
+    "rate": 33.5,
+    "carbon_aware_ug": 35.858134016035066,
+    "edge_share": 0.9925496893641248
+   },
+   {
+    "rate": 33.75,
+    "carbon_aware_ug": 36.18602066653357,
+    "edge_share": 0.9851974694429091
+   },
+   {
+    "rate": 34.0,
+    "carbon_aware_ug": 36.509085454524744,
+    "edge_share": 0.9779533704028877
+   },
+   {
+    "rate": 34.25,
+    "carbon_aware_ug": 36.82743396823869,
+    "edge_share": 0.9708150246335235
+   },
+   {
+    "rate": 34.5,
+    "carbon_aware_ug": 37.14116873537705,
+    "edge_share": 0.9637801331506719
+   },
+   {
+    "rate": 34.75,
+    "carbon_aware_ug": 37.45038933320407,
+    "edge_share": 0.9568464631280053
+   },
+   {
+    "rate": 35.0,
+    "carbon_aware_ug": 37.75519249391928,
+    "edge_share": 0.9500118455342338
+   },
+   {
+    "rate": 35.25,
+    "carbon_aware_ug": 38.05567220554633,
+    "edge_share": 0.9432741728708703
+   },
+   {
+    "rate": 35.5,
+    "carbon_aware_ug": 38.35191980855892,
+    "edge_share": 0.9366313970055826
+   },
+   {
+    "rate": 35.75,
+    "carbon_aware_ug": 38.64402408845244,
+    "edge_share": 0.9300815270964526
+   },
+   {
+    "rate": 36.0,
+    "carbon_aware_ug": 38.93207136445856,
+    "edge_share": 0.9236226276027273
+   },
+   {
+    "rate": 36.25,
+    "carbon_aware_ug": 39.21614557458873,
+    "edge_share": 0.9172528163778809
+   },
+   {
+    "rate": 36.5,
+    "carbon_aware_ug": 39.496328357182875,
+    "edge_share": 0.9109702628410461
+   },
+   {
+    "rate": 36.75,
+    "carbon_aware_ug": 39.77269912912947,
+    "edge_share": 0.9047731862230798
+   },
+   {
+    "rate": 37.0,
+    "carbon_aware_ug": 40.04533516091463,
+    "edge_share": 0.8986598538837346
+   },
+   {
+    "rate": 37.25,
+    "carbon_aware_ug": 40.31431164864899,
+    "edge_share": 0.8926285796965955
+   },
+   {
+    "rate": 37.5,
+    "carbon_aware_ug": 40.57970178321355,
+    "edge_share": 0.8866777224986182
+   },
+   {
+    "rate": 37.75,
+    "carbon_aware_ug": 40.841576816658055,
+    "edge_share": 0.8808056846012763
+   },
+   {
+    "rate": 38.0,
+    "carbon_aware_ug": 41.10000612597829,
+    "edge_share": 0.8750109103604785
+   },
+   {
+    "rate": 38.25,
+    "carbon_aware_ug": 41.355057274392365,
+    "edge_share": 0.8692918848025668
+   },
+   {
+    "rate": 38.5,
+    "carbon_aware_ug": 41.606796070229656,
+    "edge_share": 0.8636471323038488
+   },
+   {
+    "rate": 38.75,
+    "carbon_aware_ug": 41.855286623539996,
+    "edge_share": 0.8580752153212434
+   },
+   {
+    "rate": 39.0,
+    "carbon_aware_ug": 42.10059140052585,
+    "edge_share": 0.8525747331717483
+   },
+   {
+    "rate": 39.25,
+    "carbon_aware_ug": 42.34277127589405,
+    "edge_share": 0.8471443208585524
+   },
+   {
+    "rate": 39.5,
+    "carbon_aware_ug": 42.581885583219616,
+    "edge_share": 0.8417826479417261
+   },
+   {
+    "rate": 39.75,
+    "carbon_aware_ug": 42.81799216340901,
+    "edge_share": 0.8364884174515266
+   },
+   {
+    "rate": 40.0,
+    "carbon_aware_ug": 43.05114741134604,
+    "edge_share": 0.8312603648424546
+   }
+  ],
+  "edge_capacity_rps": 33.25041459369818,
+  "edge_capacity_by_node": {
+   "edge1": 16.666666666666668,
+   "edge2": 16.58374792703151
+  },
+  "spill_node": "stockholm",
+  "spill_ug": 80.12283183333335,
+  "edge_ug": 35.525872817955104,
+  "cloud_only_ug": 125.997269,
+  "greenest_grid_ug": 80.12283183333335
+ },
+ "idle": {
+  "model": "mobilenetv2",
+  "rows": [
+   {
+    "idle_w": 0.1,
+    "vs_us_east_1": 0.24155317799010728,
+    "vs_stockholm": 0.4895342409359078
+   },
+   {
+    "idle_w": 0.2,
+    "vs_us_east_1": 0.48310635598021456,
+    "vs_stockholm": 0.9790684818718156
+   },
+   {
+    "idle_w": 0.30000000000000004,
+    "vs_us_east_1": 0.7246595339703218,
+    "vs_stockholm": 1.4686027228077234
+   },
+   {
+    "idle_w": 0.4,
+    "vs_us_east_1": 0.9662127119604291,
+    "vs_stockholm": 1.9581369637436312
+   },
+   {
+    "idle_w": 0.5,
+    "vs_us_east_1": 1.2077658899505364,
+    "vs_stockholm": 2.4476712046795392
+   },
+   {
+    "idle_w": 0.6000000000000001,
+    "vs_us_east_1": 1.4493190679406436,
+    "vs_stockholm": 2.937205445615447
+   },
+   {
+    "idle_w": 0.7000000000000001,
+    "vs_us_east_1": 1.6908722459307512,
+    "vs_stockholm": 3.4267396865513553
+   },
+   {
+    "idle_w": 0.8,
+    "vs_us_east_1": 1.9324254239208583,
+    "vs_stockholm": 3.9162739274872624
+   },
+   {
+    "idle_w": 0.9,
+    "vs_us_east_1": 2.1739786019109655,
+    "vs_stockholm": 4.40580816842317
+   },
+   {
+    "idle_w": 1.0,
+    "vs_us_east_1": 2.4155317799010727,
+    "vs_stockholm": 4.8953424093590785
+   },
+   {
+    "idle_w": 1.1,
+    "vs_us_east_1": 2.65708495789118,
+    "vs_stockholm": 5.384876650294986
+   },
+   {
+    "idle_w": 1.2000000000000002,
+    "vs_us_east_1": 2.898638135881287,
+    "vs_stockholm": 5.874410891230894
+   },
+   {
+    "idle_w": 1.3,
+    "vs_us_east_1": 3.1401913138713944,
+    "vs_stockholm": 6.363945132166802
+   },
+   {
+    "idle_w": 1.4000000000000001,
+    "vs_us_east_1": 3.3817444918615025,
+    "vs_stockholm": 6.853479373102711
+   },
+   {
+    "idle_w": 1.5,
+    "vs_us_east_1": 3.6232976698516093,
+    "vs_stockholm": 7.343013614038617
+   },
+   {
+    "idle_w": 1.6,
+    "vs_us_east_1": 3.8648508478417165,
+    "vs_stockholm": 7.832547854974525
+   },
+   {
+    "idle_w": 1.7000000000000002,
+    "vs_us_east_1": 4.106404025831823,
+    "vs_stockholm": 8.322082095910433
+   },
+   {
+    "idle_w": 1.8,
+    "vs_us_east_1": 4.347957203821931,
+    "vs_stockholm": 8.81161633684634
+   },
+   {
+    "idle_w": 1.9000000000000001,
+    "vs_us_east_1": 4.589510381812039,
+    "vs_stockholm": 9.301150577782249
+   },
+   {
+    "idle_w": 2.0,
+    "vs_us_east_1": 4.831063559802145,
+    "vs_stockholm": 9.790684818718157
+   },
+   {
+    "idle_w": 2.1,
+    "vs_us_east_1": 5.072616737792253,
+    "vs_stockholm": 10.280219059654064
+   },
+   {
+    "idle_w": 2.2,
+    "vs_us_east_1": 5.31416991578236,
+    "vs_stockholm": 10.769753300589972
+   },
+   {
+    "idle_w": 2.3000000000000003,
+    "vs_us_east_1": 5.555723093772468,
+    "vs_stockholm": 11.25928754152588
+   },
+   {
+    "idle_w": 2.4000000000000004,
+    "vs_us_east_1": 5.797276271762574,
+    "vs_stockholm": 11.748821782461787
+   },
+   {
+    "idle_w": 2.5,
+    "vs_us_east_1": 6.038829449752682,
+    "vs_stockholm": 12.238356023397696
+   },
+   {
+    "idle_w": 2.6,
+    "vs_us_east_1": 6.280382627742789,
+    "vs_stockholm": 12.727890264333604
+   },
+   {
+    "idle_w": 2.7,
+    "vs_us_east_1": 6.521935805732896,
+    "vs_stockholm": 13.217424505269511
+   },
+   {
+    "idle_w": 2.8000000000000003,
+    "vs_us_east_1": 6.763488983723005,
+    "vs_stockholm": 13.706958746205421
+   },
+   {
+    "idle_w": 2.9000000000000004,
+    "vs_us_east_1": 7.005042161713113,
+    "vs_stockholm": 14.19649298714133
+   },
+   {
+    "idle_w": 3.0,
+    "vs_us_east_1": 7.246595339703219,
+    "vs_stockholm": 14.686027228077235
+   }
+  ],
+  "saving_per_request_ug": {
+   "us_east_1": 90.559769,
+   "stockholm": 44.68533183333335
+  },
+  "measured_idle_w": 0.5,
+  "idle_cost_ug_per_s": 109.375,
+  "break_even_at_measured_idle": {
+   "vs_us_east_1": 1.2077658899505364,
+   "vs_stockholm": 2.4476712046795392
+  },
+  "edge_capacity_rps": 16.666666666666668
+ }
+}

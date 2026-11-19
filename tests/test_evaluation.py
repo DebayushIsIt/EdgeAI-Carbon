@@ -80,3 +80,23 @@ def test_summary_mean_sd_and_saving():
     assert s["cloud_only"]["saving_vs_cloud_only"] == pytest.approx(0)
     md = to_markdown(s)
     assert "| carbon_aware | 50.0 ± 14.1 | 64% |" in md
+
+
+def test_compare_charts_render_and_label_layout(tmp_path):
+    from evaluation.compare_charts import _group_points, _spread, render
+    rows = []
+    for rep in range(2):
+        rows += [_row("carbon_aware", rep, "edge1", 35 + rep, 120, 1000)]
+        rows += [_row("cloud_only", rep, "us_east_1", 126, 400, 1000)]
+        rows += [_row("greenest_grid", rep, "stockholm", 80, 300, 250, met=False)]
+        rows += [_row("prd_score", rep, "stockholm", 80, 300, 250, met=False)]
+    (tmp_path / "rows.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+    files = render(tmp_path)
+    assert [f.name for f in files] == ["1_carbon_by_policy.png", "2_over_limit.png",
+                                       "3_routing_split.png", "4_tradeoff.png"]
+    assert all(f.stat().st_size > 10_000 for f in files)
+    # coincident policies share one label; labels never closer than the minimum gap
+    groups = _group_points([("a", 0, 80), ("b", 0, 80.5), ("c", 50, 30)], xr=100, yr=150)
+    assert [g["names"] for g in groups] == [["a", "b"], ["c"]]
+    ys = _spread([40, 41, 42, 100], min_gap=5)
+    assert ys == [40, 45, 50, 100]

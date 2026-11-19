@@ -1,0 +1,35 @@
+ Container edgeai-edge2 Recreate 
+ Container edgeai-edge2 Recreated 
+ Container edgeai-edge2 Starting 
+ Container edgeai-edge2 Started 
+health: {"node":"edge2","threads":1,"busy":false,"models":{"mobilenetv2":{"runtime":"onnxruntime","precision":"fp32"},"yolov8n_320":{"runtime":"ncnn","precision":"fp32"},"yolov8n_640":{"runtime":"ncnn","precision":"fp32"}},"load_errors":{}}
+step 0: cpus 0.50 -> mobilenetv2 p50 7.3 ms (phone 60 ms, -88%)
+step 1: cpus 0.22 -> mobilenetv2 p50 22.4 ms (phone 60 ms, -63%)
+step 2: cpus 0.15 -> mobilenetv2 p50 38.2 ms (phone 60 ms, -36%)
+step 3: cpus 0.12 -> mobilenetv2 p50 52.0 ms (phone 60 ms, -13%)
+step 4: cpus 0.11 -> mobilenetv2 p50 55.8 ms (phone 60 ms, -7%)
+step 5: cpus 0.10 -> mobilenetv2 p50 65.8 ms (phone 60 ms, +10%)
+step 6: cpus 0.10 -> mobilenetv2 p50 56.2 ms (phone 60 ms, -6%)
+step 7: cpus 0.10 -> mobilenetv2 p50 66.0 ms (phone 60 ms, +10%)
+did not converge; using the last value
+
+edge2 cpus = 0.10 (1 s gap between requests)
+
+model         phone p50  edge2 p50  edge2 p95   diff
+mobilenetv2        60.0       67.0       93.5   +12%
+yolov8n_320        79.0      154.3      178.0   +95%
+yolov8n_640       146.0      593.8      665.1  +307%
+
+RESULT cpus=0.10 cpu_quota=1000
+edge2 mobilenetv2 (onnxruntime fp32, 1 threads), n=100, image 113 KB, reused connection, 1 s gap
+  service_ms  mean    64.3  p50    65.8  p95    85.7  min    31.2  max   156.8 ms
+  infer_ms    mean    59.0  p50    59.9  p95    76.3  min    29.4  max   147.6 ms
+  e2e_ms      mean    72.4  p50    70.6  p95    89.1  min    37.9  max   197.2 ms
+  net_ms      mean     8.0  p50     2.5  p95    38.5  min     2.1  max    48.4 ms
+  saved measurements\edge2_mobilenetv2_t1_gap1s_20261119_194954.json
+edge2 mobilenetv2 (onnxruntime fp32, 1 threads), n=100, image 113 KB, reused connection
+  service_ms  mean    82.5  p50    79.6  p95   159.3  min    39.7  max   219.3 ms
+  infer_ms    mean    66.9  p50    60.6  p95   157.4  min    33.3  max   178.5 ms
+  e2e_ms      mean   108.7  p50    99.8  p95   191.4  min    59.7  max   259.7 ms
+  net_ms      mean    26.2  p50    19.8  p95    60.3  min     1.8  max    80.2 ms
+  saved measurements\edge2_mobilenetv2_t1_20261119_195006.json
