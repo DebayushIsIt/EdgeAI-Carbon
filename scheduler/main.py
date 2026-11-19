@@ -11,21 +11,41 @@ GET  /carbon   grid intensity per zone as used for decisions (tier, age, last fa
 GET  /policies routing policies (scheduler/policies.py)
 POST /reset    evaluation only: back to config baselines, forget hysteresis/round-robin
 GET  /healthz  liveness of the scheduler itself
+
+Carbon data: the module-level `app` uses live Electricity Maps when
+ELECTRICITY_MAPS_API_KEY is set (in .env), else the static defaults in config.toml.
+`create_app()` itself defaults to offline, so tests never touch the network.
 """
 
 from __future__ import annotations
 
+import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 
-from .carbon_provider import Fetcher
-from .config import Settings, load_settings
+from .carbon_provider import EM_KEY_ENV, Fetcher, electricity_maps_fetcher
+from .config import Settings, _load_dotenv, load_settings
 from .decision_log import DecisionLog
 from .dispatcher import Dispatcher, HttpDispatcher
 from .engine import Engine, ScheduleError, offline_fetcher
 from .policies import POLICIES
+
+log = logging.getLogger("uvicorn.error")
+
+
+def fetcher_from_env() -> Fetcher:
+    """Live Electricity Maps if ELECTRICITY_MAPS_API_KEY is set (.env is read first),
+    otherwise offline_fetcher, so every zone uses its static default."""
+    _load_dotenv()
+    key = os.environ.get(EM_KEY_ENV, "").strip()
+    if key:
+        log.info("carbon data: live Electricity Maps (%s set)", EM_KEY_ENV)
+        return electricity_maps_fetcher(key)
+    log.info("carbon data: static defaults (%s not set)", EM_KEY_ENV)
+    return offline_fetcher
 
 
 def create_app(
@@ -89,4 +109,4 @@ def create_app(
     return app
 
 
-app = create_app()
+app = create_app(fetcher=fetcher_from_env())

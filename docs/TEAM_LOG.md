@@ -15,13 +15,17 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - **Suryansh:** first full policy comparison on the real setup (`scripts/run_eval.py --profile bursty --repeats 3`, ~70 min, both laptops + phone on the hotspot, background apps closed). Live carbon through the temporary launcher until the `electricity-maps` PR is merged.
 - **Suryansh:** YOLO evaluation after the edge2 re-tune.
 - **Suryansh:** sensitivity sweeps (network kWh/GB, k, latency limit, load, idle power) and charts.
-- **Debayush:** finish live carbon data end to end on `electricity-maps`, then open a PR (Suryansh reviews):
-  1. Bring the branch up to date with current `main`. `scheduler/carbon_provider.py` changed on main (see the 2026-11-18 provider entry): keep main's `CarbonIntensityProvider` class and add your `electricity_maps_fetcher` / `make_provider` after `static_fetcher`. Keep main's project notes and TEAM_LOG.
-  2. Wire it into the scheduler: in `create_app()` (`scheduler/main.py`), pass `fetcher=electricity_maps_fetcher(key)` when `ELECTRICITY_MAPS_API_KEY` is set, and keep `offline_fetcher` otherwise. Pass only the fetcher: the Engine builds its own provider in background mode. Don't use `make_provider()` in the scheduler; it creates an inline provider that fetches inside requests. It's still fine for scripts.
-  3. ~~Verify the zone keys~~ Done by Suryansh on 2026-11-18: all four work on the free plan (see log entry). Still run `scripts/check_carbon.py` once with your own key.
-  4. Never commit the key: `.env` only; `.env.example` gets a placeholder.
+- **Debayush:** run `python scripts/check_carbon.py` once with your own key in `.env` (all four zones should print live values), and note the result here.
+- **Suryansh:** review and merge the `electricity-maps` PR. After the merge, start the scheduler normally (`uvicorn scheduler.main:app`) instead of the temporary launcher; the startup log says `carbon data: live Electricity Maps` and `GET /carbon` shows tier `cache` for every zone.
 
 ## 2026-11-19
+
+### Debayush: live Electricity Maps wired into the scheduler (branch `electricity-maps`)
+- `scheduler/main.py`: new `fetcher_from_env()`. It reads `.env`, then returns `electricity_maps_fetcher(key)` when `ELECTRICITY_MAPS_API_KEY` is set, otherwise `offline_fetcher`, and logs which one at startup. The module-level `app` is now `create_app(fetcher=fetcher_from_env())`, so `uvicorn scheduler.main:app` uses live data with a key. `create_app()` itself still defaults to `offline_fetcher`, so tests never call the API even when a developer's `.env` has a key. Only the fetcher is passed; the Engine keeps building its own background-mode provider, as the handoff asked. `make_provider()` is left for scripts.
+- Merged `origin/main` again (evaluation framework). Conflicts: this log (kept main's, re-added my entries) and project-notes commands (kept both lines; the live-carbon line now describes the scheduler wiring).
+- Tests: new `test_scheduler_uses_live_data_only_when_key_set` in `tests/test_carbon_provider.py`. 72 pass.
+- Checked by running the real app with a deliberately invalid key: startup logs `carbon data: live Electricity Maps`, all four fetches fail, every zone falls back to its default (tier `default`, `last_failure_s_ago` shown in `GET /carbon`), and the scheduler keeps serving. A real key wasn't tried from this session; Suryansh's key is the one used in runs.
+- Suryansh: review the PR; after merging, the temporary launcher isn't needed (see handoffs).
 
 ### Debayush: main merged into electricity-maps
 - Merged `origin/main` into `electricity-maps` (and into `node-wait-ms`), so both branches have this log and the coordination rules.

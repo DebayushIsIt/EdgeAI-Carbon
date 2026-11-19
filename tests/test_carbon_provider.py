@@ -60,3 +60,15 @@ def test_provider_without_key_uses_defaults(settings, monkeypatch):
     monkeypatch.delenv("ELECTRICITY_MAPS_API_KEY", raising=False)
     r = make_provider(settings).get("IN-SO")
     assert (r.tier, r.g_per_kwh) == ("default", settings.default_ci["IN-SO"])
+
+
+def test_scheduler_uses_live_data_only_when_key_set(monkeypatch):
+    import scheduler.main as m
+    from scheduler.engine import offline_fetcher
+    monkeypatch.setattr(m, "_load_dotenv", lambda: None)      # ignore a real .env
+    monkeypatch.delenv("ELECTRICITY_MAPS_API_KEY", raising=False)
+    assert m.fetcher_from_env() is offline_fetcher
+    monkeypatch.setenv("ELECTRICITY_MAPS_API_KEY", "K")
+    f = m.fetcher_from_env()
+    assert f is not offline_fetcher
+    assert "electricity_maps_fetcher" in f.__qualname__
