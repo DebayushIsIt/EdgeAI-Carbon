@@ -13,7 +13,8 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - **Debayush:** finish PR #2 (`node-wait-ms`): re-tune edge2 (planned: `THREADS=1`, then `scripts/tune_edge2.py` with 1 s gaps) and commit the result to `docker-compose.yml` and `config.toml` with a TEAM_LOG entry. The 0.13 CPU limit your containers run now exists only on your laptop; GitHub still says 0.22. Until then, edge2 YOLO takes ~10 s, so Suryansh runs YOLO tests without edge2.
 - **Suryansh:** review and merge PR #2 once the re-tune is in. The phone already runs PR #2's `server.py` (deployed from the branch on 2026-11-18); redeploy from main after the merge.
 - **Suryansh:** model the shared network link in bursts (same evaluation, finding 2). The latency model counts the node's CPU queue but not uploads competing for one Wi-Fi link. Plan: count in-flight bytes per link (all of Debayush's nodes share one) and add a bandwidth term. Could also be presented as a stated limitation.
-- **Suryansh:** first full policy comparison on the real setup (`scripts/run_eval.py --profile bursty --repeats 3`, ~70 min, both laptops + phone on the hotspot, background apps closed). Live carbon through the temporary launcher until the `electricity-maps` PR is merged.
+- **Both:** don't change the running nodes (re-tune, rebuild, recreate, heavy jobs on the Docker laptop) while an evaluation run is in progress. Suryansh announces each run in this list with its start time before starting; Debayush logs node changes here before making them.
+- **Suryansh:** first full policy comparison on the real setup (`scripts/run_eval.py --profile bursty --repeats 3`, ~70 min, both laptops + phone on the hotspot, background apps closed). Run AFTER Debayush's edge2 re-tune is committed. Live carbon through the temporary launcher until the `electricity-maps` PR is merged.
 - **Suryansh:** YOLO evaluation after the edge2 re-tune.
 - **Suryansh:** sensitivity sweeps (network kWh/GB, k, latency limit, load, idle power) and charts.
 - **Debayush:** finish live carbon data end to end on `electricity-maps`, then open a PR (Suryansh reviews):
@@ -23,6 +24,10 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
   4. Never commit the key: `.env` only; `.env.example` gets a placeholder.
 
 ## 2026-11-19
+
+### Suryansh: first full comparison aborted (edge2 re-tuned mid-run)
+- Started 19:29 (bursty × 3, live carbon). Debayush began re-tuning edge2 during the run, which changes edge2 and loads the cloud containers' CPU, so policies would have been measured on different setups. Stopped at 19:38 after 2 of 21 policy runs (edge_only 34.6 µg, 177/178 within limit; latency_only 46.6 µg, 175/178). The data is kept locally in `data/` (not committed, not evaluation data).
+- New handoff for both of us: no node changes during an announced run. The comparison re-runs after the edge2 re-tune is committed.
 
 ### Suryansh: evaluation framework (policies, workloads, runner, analysis)
 - `scheduler/policies.py`: ours (`carbon_aware`) plus the guide's baselines (`cloud_only` → us_east_1, `edge_only`, `round_robin`, `latency_only`, `greenest_grid`, `prd_score` = 0.6·CI + 0.4·ms), selected per request with `POST /schedule?policy=`. All policies choose from the same `evaluate()` candidates, so predictions and logs are comparable. Hysteresis and round-robin memory are kept per policy.
