@@ -26,6 +26,7 @@ services:
     environment:
       <<: *env
       NODE_NAME: edge2
+      THREADS: "1"             # 2 threads on a fraction of one CPU spin-wait and waste the quota
 
   mumbai:                      # 2 vCPU cloud VM, IN-WE
     <<: *node

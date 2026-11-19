@@ -28,7 +28,7 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - edge2 re-tune, not finished. Laptop plugged in, high-performance mode:
   - At the committed 0.22 CPU, mobilenetv2 took 36 ms with 1 s gaps, faster than the phone. The 68 ms measured from Suryansh's laptop was probably on battery or a lower power mode.
   - The tuner then chose 0.13 CPU (`cpu_quota` 1300): mobilenetv2 62-73 ms, p95 141 ms; yolov8n_320 8.7 s and yolov8n_640 10.6 s (phone 79 / 146 ms). Between 0.12 and 0.13 CPU mobilenetv2 jumps from 97 to 62 ms.
-  - Likely cause (untested): `THREADS=2` on a fraction of one CPU; onnxruntime and ncnn worker threads spin while waiting and use up the quota. Next: `THREADS=1` for edge2 only, re-tune, then commit `cpu_quota` and the numbers here.
+  - Likely cause (untested): `THREADS=2` on a fraction of one CPU; onnxruntime and ncnn worker threads spin while waiting and use up the quota. `docker-compose.yml` now runs edge2 with `THREADS=1` (the clouds keep 2); re-tune with it, then commit `cpu_quota` and the numbers here.
   - On Debayush's laptop, `docker compose up -d --force-recreate` puts edge2 back to the committed 0.22. 0.13 was never committed.
 
 ### Suryansh: Debayush's branches don't have the team log yet
