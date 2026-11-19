@@ -44,7 +44,14 @@ NODE_COLOR_SCALE = alt.Scale(domain=[NODE_LABEL[n] for n in NODE_ORDER],
 # ---------------------------------------------------------------- sidebar: demo panel
 with st.sidebar:
     st.header("Demo panel")
-    st.caption(f"Sends the sample image ({SAMPLE.stat().st_size // 1000} KB) through the scheduler at {SCHEDULER}.")
+    upload = st.file_uploader("Your image (optional)", type=["jpg", "jpeg", "png"],
+                              help="JPEG or PNG. Without one, the built-in test image is sent.")
+    if upload is not None:
+        image, image_name = upload.getvalue(), upload.name
+        st.image(image, use_container_width=True)
+    else:
+        image, image_name = SAMPLE.read_bytes(), "built-in test image"
+    st.caption(f"Sends {image_name} ({len(image) // 1000} KB) through the scheduler at {SCHEDULER}.")
     model = st.selectbox("Model", sorted(settings.request_kb), index=sorted(settings.request_kb).index("mobilenetv2"))
     limit = st.select_slider("Latency limit (ms)", options=[100, 250, 500, 1000, 2000, 3000], value=1000)
     policy = st.selectbox("Policy", POLICIES, format_func=lambda p: POLICY_LABEL.get(p, p))
@@ -55,8 +62,9 @@ with st.sidebar:
     if one or burst:
         n = 1 if one else burst_n
         with st.spinner(f"Sending {n} request{'s' if n > 1 else ''}..."):
-            res = D.send(SCHEDULER, SAMPLE.read_bytes(), model, limit, policy, n)
+            res = D.send(SCHEDULER, image, model, limit, policy, n)
         st.session_state["last_action"] = {"at": datetime.now().strftime("%H:%M:%S"), "n": n,
+                                           "image": image_name,
                                            "model": model, "limit": limit, "policy": policy, **res}
     act = st.session_state.get("last_action")
     if act:
@@ -67,6 +75,9 @@ with st.sidebar:
             f"{POLICY_LABEL.get(act['policy'], act['policy'])}  \n"
             f"Served {act['ok']}/{act['sent']}, within limit {act['met']}/{act['sent']}  \n"
             f"Went to: {where or 'nowhere'}  \n"
+            + (("Model saw: **" + ", ".join(k + (f" ×{v}" if v > 1 else "") for k, v in act["labels"].items())
+                + "**" + (f" (confidence {act['score']:.0%})" if act.get("score") else "") + "  \n")
+               if act.get("labels") else "")
             + (f"Mean {act['mean_ug']:.1f} µg CO₂ per inference" if act["mean_ug"] is not None else "")
             + (f"  \nErrors: {', '.join(sorted(set(act['errors'])))}" if act["errors"] else ""))
 

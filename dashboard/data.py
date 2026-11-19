@@ -106,12 +106,17 @@ def send(base: str, image: bytes, model: str, limit_ms: float, policy: str, n: i
     res = asyncio.run(_send(base, image, model, limit_ms, policy, n))
     ok = [r for r in res if "error" not in r]
     nodes: dict[str, int] = {}
+    labels: dict[str, int] = {}
     for r in ok:
         nodes[r["node"]] = nodes.get(r["node"], 0) + 1
+        if r.get("label"):
+            labels[r["label"]] = labels.get(r["label"], 0) + 1
     return {
         "sent": n, "ok": len(ok), "errors": [r["error"] for r in res if "error" in r],
         "met": sum(bool(r.get("met_limit")) for r in ok),
         "nodes": nodes,
+        "labels": labels,                     # what the model saw, e.g. {"tabby": 20}
+        "score": max((r.get("score") or 0) for r in ok) if ok else None,
         "mean_ug": sum(r.get("actual_gco2_ug") or r["gco2_ug"] for r in ok) / len(ok) if ok else None,
         "wall_s": time.perf_counter() - t0,
     }
