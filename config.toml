@@ -10,6 +10,12 @@
 latency_headroom = 0.9      # keep nodes with L <= 0.9 x latency_limit
 hysteresis = 0.05           # keep last node if within 5% of the best G
 ewma_alpha = 0.2            # weight of the newest service-time / RTT sample
+estimate_half_life_s = 20   # a node not heard from for estimate_grace_s: its learned RTT / service time
+estimate_grace_s = 5        #   relaxes toward the measured baseline below, the gap halving every 20 s
+health_interval_s = 3       # GET /health on every node this often; a failed check marks the node down
+health_timeout_s = 2
+request_timeout_s = 30      # one dispatch to a node
+db_path = "data/scheduler.db"   # SQLite decision log (relative to the repo root; gitignored)
 
 [network]
 origin_zone = "IN-SO"       # grid where requests start (the client); CI_path = (CI_origin + CI_node) / 2
@@ -17,6 +23,8 @@ wan_kwh_per_gb = 0.002      # ⚑ published estimate; very uncertain, swept in t
 
 [carbon]
 cache_ttl_s = 300           # Electricity Maps value is reused for 5 min
+retry_after_s = 60          # after a failed fetch, don't retry that zone for 60 s (serve last known/default)
+refresh_check_s = 10        # background task checks for due zones this often; requests never fetch
 
 [carbon.default_ci]         # ⚑ static fallback, used only if the API has never answered. Verify zone keys via /v3/zones.
 "IN-SO" = 630
@@ -45,8 +53,13 @@ zone = "IN-SO"
 transport = "http"
 host_env = "PHONE_HOST"     # set by scripts/find_phone.py; the IP changes on the hotspot
 port = 8000
-rtt_ms = 82                 # measured 2026-11-16: e2e - service, p50 of 100, 113 KB upload over hotspot
-                            #   (bare ping is only 23 ms; the upload + HTTP is the rest). measurements/edge1_*_t2_*.json
+rtt_ms = 37                 # measured 2026-11-18 from the scheduler laptop: e2e - service, p50, 113 KB upload
+                            #   over hotspot, REUSED connection (as the scheduler's httpx client), 1 s idle
+                            #   between requests: mobilenetv2 36.5, yolov8n_640 40.0 ms.
+                            #   Back-to-back requests: 24-28 ms. Old method (new connection per request,
+                            #   2026-11-16 value 82): 75-83 ms. measurements/edge1_*_20261118_19*.json
+                            # Service time depends on load (CPU clock): back-to-back mobilenetv2 runs 30 ms,
+                            #   with 1 s gaps 61 ms. Values below are the gap (typical bursty) case.
 p_idle_w = 0.5              # measured 2026-11-16, battery V*I via Termux:API, unplugged, server idle (0.42-0.75 W)
 p_active_w = 3.2            # fitted to measured battery energy per inference (scripts/measure_power.py):
                             #   mobilenetv2 0.166 J (model gives 0.162), yolov8n_640 0.368 J (model 0.394)
@@ -74,95 +87,136 @@ precision = "fp32"
 measured = true
 
 [nodes.edge2]               # Docker on the laptop, CPU-limited to match the phone, phone's power profile
+# CPU limit 0.22 (cpu_quota 2200 / cpu_period 10000), tuned 2026-11-18 with scripts/tune_edge2.py so
+# mobilenetv2 matches edge1 (60.3 vs 60 ms). YOLO does NOT match at that limit: ncnn is much faster on
+# the phone's ARM cores than on throttled x86 (yolov8n_320 119 vs 79 ms, yolov8n_640 456 vs 146 ms).
 kind = "edge"
 zone = "IN-SO"
 transport = "http"
-host = "127.0.0.1"
+host_env = "NODES_HOST"     # IP of the laptop running the Docker nodes; set by scripts/find_nodes.py
+host = "127.0.0.1"          # used when NODES_HOST is unset (Docker nodes on this laptop)
 port = 8001
-rtt_ms = 2                  # ⚑ local Docker bridge
-p_idle_w = 0.8              # ⚑ copied from edge1
-p_active_w = 3.5            # ⚑ copied from edge1
+rtt_ms = 56                 # measured 2026-11-18 from the scheduler laptop to Debayush's laptop over shared
+                            #   Wi-Fi: e2e - service, p50, reused connection, 1 s gaps. Back-to-back 67,
+                            #   new connection 108. On his own laptop (localhost) it was 20.
+                            # Service time on his laptop was 68 (gaps) / 88 (back-to-back) ms vs the tuned 60.
+p_idle_w = 0.5              # copied from edge1 (edge2 emulates the phone)
+p_active_w = 3.2            # copied from edge1
 k = 1.25                    # ⚑ copied from edge1
 network_kwh_per_gb = 0.0    # ⚑ same machine as the scheduler
 
 [nodes.edge2.models.mobilenetv2]
-service_ms = 80             # ⚑ should match edge1 once CPU limits are tuned
+service_ms = 60.3           # measured 2026-11-18, p50 of 100 (mean 58.6, p95 80.4). measurements/edge2_mobilenetv2_t2_20261118_005519.json
 runtime = "onnxruntime"
 precision = "fp32"
-measured = false
+measured = true
 
-[nodes.edge2.models.yolov8n_640]
-service_ms = 600            # ⚑
+[nodes.edge2.models.yolov8n_320]
+service_ms = 119.4          # measured 2026-11-18, p50 of 100 (mean 122.1, p95 161.2). measurements/edge2_yolov8n_320_t2_20261118_010013.json
 runtime = "ncnn"
 precision = "fp32"
-measured = false
+measured = true
+
+[nodes.edge2.models.yolov8n_640]
+service_ms = 456.1          # measured 2026-11-18, p50 of 100 (mean 465.4, p95 560.8). measurements/edge2_yolov8n_640_t2_20261118_010548.json
+runtime = "ncnn"
+precision = "fp32"
+measured = true
 
 # Cloud VM: 2 vCPU, Cloud Carbon Footprint coefficients 0.74 / 3.5 W per vCPU.
+# Emulated by laptop Docker containers (cpus 2), so service times are the laptop's CPU, not a cloud VM's.
 [nodes.mumbai]
 kind = "cloud"
 zone = "IN-WE"
 transport = "http"
-host = "127.0.0.1"
+host_env = "NODES_HOST"     # IP of the laptop running the Docker nodes; set by scripts/find_nodes.py
+host = "127.0.0.1"          # used when NODES_HOST is unset (Docker nodes on this laptop)
 port = 8101
-rtt_ms = 30                 # ⚑ emulated with tc netem
+rtt_ms = 184                # measured 2026-11-18 from the scheduler laptop over shared Wi-Fi + netem 30 ms:
+                            #   p50, reused connection, 1 s gaps (TCP restarts slow start after idle).
+                            #   Back-to-back 65, new connection 191. Old value 154 (new conn, localhost).
 p_idle_w = 1.48             # ⚑
 p_active_w = 7.0            # ⚑
 k = 1.135                   # ⚑ PUE
 
 [nodes.mumbai.models.mobilenetv2]
-service_ms = 28             # ⚑
+service_ms = 5.3            # measured 2026-11-18, p50 of 100 (mean 5.3, p95 5.7). measurements/mumbai_mobilenetv2_t2_20261118_005536.json
 runtime = "onnxruntime"
 precision = "fp32"
-measured = false
+measured = true
+
+[nodes.mumbai.models.yolov8n_320]
+service_ms = 10.9           # measured 2026-11-18, p50 of 100 (mean 11.1, p95 13.0). measurements/mumbai_yolov8n_320_t2_20261118_010031.json
+runtime = "ncnn"
+precision = "fp32"
+measured = true
 
 [nodes.mumbai.models.yolov8n_640]
-service_ms = 90             # ⚑
-runtime = "onnxruntime"
+service_ms = 38.4           # measured 2026-11-18, p50 of 100 (mean 39.0, p95 44.8). measurements/mumbai_yolov8n_640_t2_20261118_010609.json
+runtime = "ncnn"
 precision = "fp32"
-measured = false
+measured = true
 
 [nodes.us_east_1]
 kind = "cloud"
 zone = "US-MIDA-PJM"
 transport = "http"
-host = "127.0.0.1"
+host_env = "NODES_HOST"     # IP of the laptop running the Docker nodes; set by scripts/find_nodes.py
+host = "127.0.0.1"          # used when NODES_HOST is unset (Docker nodes on this laptop)
 port = 8102
-rtt_ms = 270                # ⚑ emulated with tc netem
+rtt_ms = 897                # measured 2026-11-18 from the scheduler laptop over shared Wi-Fi + netem 270 ms:
+                            #   p50, reused connection, 1 s gaps (TCP restarts slow start after idle).
+                            #   Back-to-back 314, new connection 1398. Old value 1354 (new conn, localhost).
 p_idle_w = 1.48             # ⚑
 p_active_w = 7.0            # ⚑
 k = 1.135                   # ⚑ PUE
 
 [nodes.us_east_1.models.mobilenetv2]
-service_ms = 28             # ⚑
+service_ms = 5.3            # measured 2026-11-18, p50 of 100 (mean 5.4, p95 6.1). measurements/us_east_1_mobilenetv2_t2_20261118_005808.json
 runtime = "onnxruntime"
 precision = "fp32"
-measured = false
+measured = true
+
+[nodes.us_east_1.models.yolov8n_320]
+service_ms = 11.3           # measured 2026-11-18, p50 of 100 (mean 11.6, p95 13.4). measurements/us_east_1_yolov8n_320_t2_20261118_010304.json
+runtime = "ncnn"
+precision = "fp32"
+measured = true
 
 [nodes.us_east_1.models.yolov8n_640]
-service_ms = 90             # ⚑
-runtime = "onnxruntime"
+service_ms = 40.8           # measured 2026-11-18, p50 of 100 (mean 40.6, p95 44.9). measurements/us_east_1_yolov8n_640_t2_20261118_010845.json
+runtime = "ncnn"
 precision = "fp32"
-measured = false
+measured = true
 
 [nodes.stockholm]
 kind = "cloud"
 zone = "SE-SE3"
 transport = "http"
-host = "127.0.0.1"
+host_env = "NODES_HOST"     # IP of the laptop running the Docker nodes; set by scripts/find_nodes.py
+host = "127.0.0.1"          # used when NODES_HOST is unset (Docker nodes on this laptop)
 port = 8103
-rtt_ms = 190                # ⚑ emulated with tc netem
+rtt_ms = 833                # measured 2026-11-18 from the scheduler laptop over shared Wi-Fi + netem 190 ms:
+                            #   p50, reused connection, 1 s gaps (TCP restarts slow start after idle).
+                            #   Back-to-back 219, new connection 1013. Old value 954 (new conn, localhost).
 p_idle_w = 1.48             # ⚑
 p_active_w = 7.0            # ⚑
 k = 1.135                   # ⚑ PUE
 
 [nodes.stockholm.models.mobilenetv2]
-service_ms = 28             # ⚑
+service_ms = 5.3            # measured 2026-11-18, p50 of 100 (mean 5.4, p95 5.9). measurements/stockholm_mobilenetv2_t2_20261118_005954.json
 runtime = "onnxruntime"
 precision = "fp32"
-measured = false
+measured = true
+
+[nodes.stockholm.models.yolov8n_320]
+service_ms = 11.2           # measured 2026-11-18, p50 of 100 (mean 11.2, p95 12.1). measurements/stockholm_yolov8n_320_t2_20261118_010450.json
+runtime = "ncnn"
+precision = "fp32"
+measured = true
 
 [nodes.stockholm.models.yolov8n_640]
-service_ms = 90             # ⚑
-runtime = "onnxruntime"
+service_ms = 38.5           # measured 2026-11-18, p50 of 100 (mean 39.3, p95 44.9). measurements/stockholm_yolov8n_640_t2_20261118_011035.json
+runtime = "ncnn"
 precision = "fp32"
-measured = false
+measured = true

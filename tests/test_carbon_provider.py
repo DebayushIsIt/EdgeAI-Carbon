@@ -48,7 +48,7 @@ def test_provider_falls_back_when_zone_not_in_plan(settings):
     # e.g. a free key that covers only some zones: 403 for the rest -> static default
     forbidden = urllib.error.HTTPError("u", 403, "Forbidden", {}, None)
     p = make_provider(settings, api_key="K")
-    p._fetch = electricity_maps_fetcher("K", opener=fake_opener(
+    p.fetch = electricity_maps_fetcher("K", opener=fake_opener(
         {"SE-SE3": {"carbonIntensity": 31}, "US-MIDA-PJM": forbidden}, []))
     r = p.get("SE-SE3")
     assert (r.tier, r.g_per_kwh) == ("live", 31.0)
