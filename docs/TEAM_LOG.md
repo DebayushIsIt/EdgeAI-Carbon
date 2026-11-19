@@ -30,6 +30,7 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
   - `scripts/check_carbon.py`: 4/4 zones live, and the key doesn't appear in its output.
 - The temporary launcher (Debayush's fetcher loaded from the branch) is no longer needed.
 - Nit for Debayush in the handoffs: the `make_provider()` docstring wording.
+- Follow-up: added `NODES_HOST=` (set by `scripts/find_nodes.py`) to `.env.example`.
 
 ### Debayush: main merged into electricity-maps after PR #2; edge2 network comment
 - Merged `origin/main` (PR #2 merge, policy-comparison charts) into `electricity-maps` so PR #3 merges cleanly. Conflicts: this log (kept both sides; the done "finish live carbon data" handoff is removed) and the project notes (kept main's command lines plus the live-carbon line; the Layout note that carbon is "still offline until the electricity-maps PR" now describes the wiring).
