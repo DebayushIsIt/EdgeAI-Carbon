@@ -9,7 +9,6 @@ Newest entries first. Each entry gives the date, who made it, what changed, and 
 
 Things waiting on someone. Remove an item, in the same commit, when it's done.
 
-- **Debayush (do first):** merge `origin/main` into `node-wait-ms` and `electricity-maps` (`git fetch origin && git merge origin/main` on each). Both branches predate this log and the "Team and coordination" section of the project notes, so a session on them can't see the handoffs or the routine. Then add your updates as entries here, on your branch, so they reach main with your PRs.
 - **Debayush:** finish PR #2 (`node-wait-ms`): re-tune edge2 (planned: `THREADS=1`, then `scripts/tune_edge2.py` with 1 s gaps) and commit the result to `docker-compose.yml` and `config.toml` with a TEAM_LOG entry. The 0.13 CPU limit your containers run now exists only on your laptop; GitHub still says 0.22. Until then, edge2 YOLO takes ~10 s, so Suryansh runs YOLO tests without edge2.
 - **Suryansh:** review and merge PR #2 once the re-tune is in. The phone already runs PR #2's `server.py` (deployed from the branch on 2026-11-18); redeploy from main after the merge.
 - **Suryansh:** model the shared network link in bursts (same evaluation, finding 2). The latency model counts the node's CPU queue but not uploads competing for one Wi-Fi link. Plan: count in-flight bytes per link (all of Debayush's nodes share one) and add a bandwidth term. Could also be presented as a stated limitation.
@@ -21,6 +20,16 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
   4. Never commit the key: `.env` only; `.env.example` gets a placeholder.
 
 ## 2026-11-19
+
+### Debayush: main merged into node-wait-ms; PR #2 status
+- Merged `origin/main` into `node-wait-ms` (and into `electricity-maps`), so both branches have this log and the coordination rules. Tests: 48 pass on this branch.
+- `wait_ms` (`node/server.py`, PR #2): done. The Docker nodes on Debayush's laptop were rebuilt from this branch on 2026-11-18 and all four return `wait_ms`. Burst test, 10 concurrent mobilenetv2 requests on a local node: `wait_ms` 0.2, 9, 18, 29, 40, 49, 58, 69, 79, 91 ms with `service_ms` flat at 9-14 ms.
+- `scripts/tune_edge2.py` now waits 1 s between requests by default (`--gap 0` = old back-to-back), to match how the phone's 60 ms was measured.
+- edge2 re-tune, not finished. Laptop plugged in, high-performance mode:
+  - At the committed 0.22 CPU, mobilenetv2 took 36 ms with 1 s gaps, faster than the phone. The 68 ms measured from Suryansh's laptop was probably on battery or a lower power mode.
+  - The tuner then chose 0.13 CPU (`cpu_quota` 1300): mobilenetv2 62-73 ms, p95 141 ms; yolov8n_320 8.7 s and yolov8n_640 10.6 s (phone 79 / 146 ms). Between 0.12 and 0.13 CPU mobilenetv2 jumps from 97 to 62 ms.
+  - Likely cause (untested): `THREADS=2` on a fraction of one CPU; onnxruntime and ncnn worker threads spin while waiting and use up the quota. Next: `THREADS=1` for edge2 only, re-tune, then commit `cpu_quota` and the numbers here.
+  - On Debayush's laptop, `docker compose up -d --force-recreate` puts edge2 back to the committed 0.22. 0.13 was never committed.
 
 ### Suryansh: Debayush's branches don't have the team log yet
 - Checked on 2026-11-19: `node-wait-ms` (base 79841e5) and `electricity-maps` (base c86d420) were both created before `docs/TEAM_LOG.md` and the coordination section existed. Sessions on those branches read the old project notes. Debayush's 2026-11-18 status reached Suryansh as a pasted message, and its key points were copied into the handoffs by hand.
