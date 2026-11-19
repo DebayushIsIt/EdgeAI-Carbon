@@ -111,7 +111,7 @@ rtt_ms = 56                 # measured 2026-11-18 from the scheduler laptop to D
 p_idle_w = 0.5              # copied from edge1 (edge2 emulates the phone)
 p_active_w = 3.2            # copied from edge1
 k = 1.25                    # ⚑ copied from edge1
-network_kwh_per_gb = 0.0    # ⚑ same machine as the scheduler
+network_kwh_per_gb = 0.0    # ⚑ local hotspot hop to Debayush's laptop only, no WAN (like edge1); not yet estimated
 
 [nodes.edge2.models.mobilenetv2]
 service_ms = 65.8           # measured 2026-11-19, p50 of 100, 1 s gaps (mean 64.3, p95 85.7; back-to-back p50 79.6). measurements/edge2_mobilenetv2_t1_gap1s_20261119_194954.json
