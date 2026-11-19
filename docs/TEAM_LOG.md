@@ -16,7 +16,7 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - **Both:** don't change the running nodes (re-tune, rebuild, recreate, heavy jobs on the Docker laptop) while an evaluation run is in progress. Suryansh announces each run in this list with its start time before starting; Debayush logs node changes here before making them.
 - **Suryansh:** first full policy comparison on the real setup (`scripts/run_eval.py --profile bursty --repeats 3`, ~70 min, both laptops + phone on the hotspot, background apps closed). Run AFTER Debayush's edge2 re-tune is committed. Live carbon through the temporary launcher until the `electricity-maps` PR is merged.
 - **Suryansh:** YOLO evaluation after the edge2 re-tune.
-- **Suryansh:** charts for the policy comparison (reuse `evaluation/plotstyle.py`) once the real run exists.
+- **Suryansh:** review PR #3 (`electricity-maps`, live carbon wired into `create_app`) and PR #2 (`node-wait-ms`, once the edge2 re-tune is committed).
 - **Debayush:** finish live carbon data end to end on `electricity-maps`, then open a PR (Suryansh reviews):
   1. Bring the branch up to date with current `main`. `scheduler/carbon_provider.py` changed on main (see the 2026-11-18 provider entry): keep main's `CarbonIntensityProvider` class and add your `electricity_maps_fetcher` / `make_provider` after `static_fetcher`. Keep main's project notes and TEAM_LOG.
   2. Wire it into the scheduler: in `create_app()` (`scheduler/main.py`), pass `fetcher=electricity_maps_fetcher(key)` when `ELECTRICITY_MAPS_API_KEY` is set, and keep `offline_fetcher` otherwise. Pass only the fetcher: the Engine builds its own provider in background mode. Don't use `make_provider()` in the scheduler; it creates an inline provider that fetches inside requests. It's still fine for scripts.
@@ -24,6 +24,18 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
   4. Never commit the key: `.env` only; `.env.example` gets a placeholder.
 
 ## 2026-11-19
+
+### Suryansh: charts for the policy comparison
+- `evaluation/compare_charts.py`, drawn by `scripts/run_eval.py` at the end of every run (into `results/<run>/charts/`), or redrawn with `scripts/plot_eval.py results/<run>`:
+  1. mean actual µg CO2 per inference by policy (± sd over repeats, % below cloud-only)
+  2. share of requests over their limit, per limit (250 / 1000 / 3000 ms, one-hue ordinal ramp)
+  3. routing split per policy (100% bars in the node colours used everywhere)
+  4. carbon vs deadline misses, one dot per policy
+- Ours is drawn in ink and baselines in grey, with the same policy order in every chart (lowest carbon first). Policies that land on the same point share one label (greenest grid and the PRD score both send everything to Stockholm). Nearby labels are spread apart with leader lines.
+- Checked by rendering the dry-run data (7 policies) and the aborted partial run (2 policies); fixed label and legend collisions and the title spacing on short charts. Sensitivity charts were re-rendered with the shared title-spacing fix.
+- `evaluation/plotstyle.py` now sets `OPENBLAS_NUM_THREADS=1` by default: on Suryansh's laptop numpy failed to allocate per-thread buffers with only 0.5 GB of commit memory free.
+- Test: rendering plus the label merge/spread logic. 74 pass.
+- Debayush: PR #3 is next in Suryansh's review queue.
 
 ### Suryansh: sensitivity sweeps and charts (offline)
 - `evaluation/sensitivity.py` + `scripts/sensitivity.py`: five sweeps computed with the scheduler's own model (`evaluate()` / `select()`), no devices needed. Output: `results/sensitivity_20261119/` (5 charts, `summary.md` tables, `summary.json`). Static grid defaults from config.toml.

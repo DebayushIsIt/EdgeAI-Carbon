@@ -5,7 +5,8 @@
 
 Needs the scheduler running (uvicorn scheduler.main:app --port 8080) and the nodes up.
 Results go to results/<timestamp>_<profile>/: rows.jsonl (one line per request),
-meta.json (workload, git commit, config.toml, node and carbon state), summary.md/json.
+meta.json (workload, git commit, config.toml, node and carbon state), summary.md/json,
+charts/*.png.
 Commit the results directory: it's evaluation data.
 """
 
@@ -21,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from evaluation.analyze import analyze, to_markdown  # noqa: E402
+from evaluation.compare_charts import render  # noqa: E402
 from evaluation.runner import run  # noqa: E402
 from evaluation.workload import PROFILES, generate  # noqa: E402
 from scheduler.policies import POLICIES  # noqa: E402
@@ -56,8 +58,10 @@ def main() -> None:
                     seed=a.seed, cooldown_s=a.cooldown, image=a.image.read_bytes(),
                     out_dir=out, note=a.note))
     summary = analyze(out)
+    charts = render(out, summary)
     print()
     print(to_markdown(summary))
+    print(f"charts: {', '.join(c.name for c in charts)}")
     print(f"saved {out.relative_to(ROOT) if out.resolve().is_relative_to(ROOT) else out}")
 
 

@@ -1,6 +1,6 @@
 {
- "generated": "2026-11-19T19:49:38",
- "git_commit": "5085a8b",
+ "generated": "2026-11-19T19:56:26",
+ "git_commit": "dcf3b82",
  "grid_g_per_kwh": {
   "IN-SO": 630.0,
   "IN-WE": 660.0,

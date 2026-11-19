@@ -1,6 +1,6 @@
 # Sensitivity sweeps
 
-From `config.toml` at commit `5085a8b`, 2026-11-19T19:49:38. Grid intensity: static defaults from config.toml.
+From `config.toml` at commit `dcf3b82`, 2026-11-19T19:56:26. Grid intensity: static defaults from config.toml.
 
 ## Key numbers
 

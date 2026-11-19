@@ -10,7 +10,13 @@ labels and the numbers are also in summary.md (the table view).
 
 from __future__ import annotations
 
-import matplotlib
+import os
+
+# one BLAS thread: charts need no parallel maths, and on a laptop with little free
+# commit memory OpenBLAS can fail to allocate per-thread buffers
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
+import matplotlib  # noqa: E402
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -62,5 +68,6 @@ def end_label(ax, x, y, text, dx=6, dy=0, ha="left", color=INK_2, **kw):
 
 
 def title(fig, main: str, sub: str) -> None:
-    fig.text(0.01, 0.985, main, ha="left", va="top", color=INK, fontsize=12.5, fontweight="bold")
-    fig.text(0.01, 0.935, sub, ha="left", va="top", color=INK_2, fontsize=9.5)
+    h = fig.get_figheight()                     # fixed spacing in inches, whatever the height
+    fig.text(0.01, 1 - 0.08 / h, main, ha="left", va="top", color=INK, fontsize=12.5, fontweight="bold")
+    fig.text(0.01, 1 - 0.40 / h, sub, ha="left", va="top", color=INK_2, fontsize=9.5)
