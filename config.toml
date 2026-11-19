@@ -87,9 +87,17 @@ precision = "fp32"
 measured = true
 
 [nodes.edge2]               # Docker on the laptop, CPU-limited to match the phone, phone's power profile
-# CPU limit 0.22 (cpu_quota 2200 / cpu_period 10000), tuned 2026-11-18 with scripts/tune_edge2.py so
-# mobilenetv2 matches edge1 (60.3 vs 60 ms). YOLO does NOT match at that limit: ncnn is much faster on
-# the phone's ARM cores than on throttled x86 (yolov8n_320 119 vs 79 ms, yolov8n_640 456 vs 146 ms).
+# CPU limit 0.10 (cpu_quota 1000 / cpu_period 10000) with THREADS=1, tuned 2026-11-19 with
+# scripts/tune_edge2.py, 1 s gaps, Debayush's laptop plugged in and in high-performance mode (on battery
+# or a lower power mode edge2 gets slower; at the old 0.22 it was 36 ms in this mode). Log:
+# measurements/edge2_retune_20261119.log. With THREADS=2, 0.13 CPU made YOLO take 9-11 s (threads
+# spin-waiting on the quota), hence one thread.
+# Known limitations:
+# - mobilenetv2 matches the phone only with idle gaps: edge2 65.8 ms with 1 s gaps vs the phone's 61,
+#   but 79.6 ms back-to-back vs the phone's 30 (the phone clocks up under load, the throttled
+#   container slows down). Tuned to the gap case (bursty traffic).
+# - YOLO does NOT match: ncnn is much faster on the phone's ARM cores than on throttled x86
+#   (yolov8n_320 154 vs 79 ms, yolov8n_640 594 vs 146 ms).
 kind = "edge"
 zone = "IN-SO"
 transport = "http"
@@ -99,26 +107,26 @@ port = 8001
 rtt_ms = 56                 # measured 2026-11-18 from the scheduler laptop to Debayush's laptop over shared
                             #   Wi-Fi: e2e - service, p50, reused connection, 1 s gaps. Back-to-back 67,
                             #   new connection 108. On his own laptop (localhost) it was 20.
-                            # Service time on his laptop was 68 (gaps) / 88 (back-to-back) ms vs the tuned 60.
+                            # Service time then (0.22 CPU, 2 threads) was 68 (gaps) / 88 (back-to-back) ms.
 p_idle_w = 0.5              # copied from edge1 (edge2 emulates the phone)
 p_active_w = 3.2            # copied from edge1
 k = 1.25                    # ⚑ copied from edge1
 network_kwh_per_gb = 0.0    # ⚑ same machine as the scheduler
 
 [nodes.edge2.models.mobilenetv2]
-service_ms = 60.3           # measured 2026-11-18, p50 of 100 (mean 58.6, p95 80.4). measurements/edge2_mobilenetv2_t2_20261118_005519.json
+service_ms = 65.8           # measured 2026-11-19, p50 of 100, 1 s gaps (mean 64.3, p95 85.7; back-to-back p50 79.6). measurements/edge2_mobilenetv2_t1_gap1s_20261119_194954.json
 runtime = "onnxruntime"
 precision = "fp32"
 measured = true
 
 [nodes.edge2.models.yolov8n_320]
-service_ms = 119.4          # measured 2026-11-18, p50 of 100 (mean 122.1, p95 161.2). measurements/edge2_yolov8n_320_t2_20261118_010013.json
+service_ms = 154.3          # measured 2026-11-19, p50 of 40, 1 s gaps (p95 178.0), tuner check at 0.10 CPU. measurements/edge2_retune_20261119.log
 runtime = "ncnn"
 precision = "fp32"
 measured = true
 
 [nodes.edge2.models.yolov8n_640]
-service_ms = 456.1          # measured 2026-11-18, p50 of 100 (mean 465.4, p95 560.8). measurements/edge2_yolov8n_640_t2_20261118_010548.json
+service_ms = 593.8          # measured 2026-11-19, p50 of 40, 1 s gaps (p95 665.1), tuner check at 0.10 CPU. measurements/edge2_retune_20261119.log
 runtime = "ncnn"
 precision = "fp32"
 measured = true

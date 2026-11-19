@@ -9,14 +9,13 @@ Newest entries first. Each entry gives the date, who made it, what changed, and 
 
 Things waiting on someone. Remove an item, in the same commit, when it's done.
 
-- **Debayush (do first):** merge `origin/main` into `node-wait-ms` and `electricity-maps` (`git fetch origin && git merge origin/main` on each). Both branches predate this log and the "Team and coordination" section of the project notes, so a session on them can't see the handoffs or the routine. Then add your updates as entries here, on your branch, so they reach main with your PRs.
-- **Debayush:** finish PR #2 (`node-wait-ms`): re-tune edge2 (planned: `THREADS=1`, then `scripts/tune_edge2.py` with 1 s gaps) and commit the result to `docker-compose.yml` and `config.toml` with a TEAM_LOG entry. The 0.13 CPU limit your containers run now exists only on your laptop; GitHub still says 0.22. Until then, edge2 YOLO takes ~10 s, so Suryansh runs YOLO tests without edge2.
-- **Suryansh:** review and merge PR #2 once the re-tune is in. The phone already runs PR #2's `server.py` (deployed from the branch on 2026-11-18); redeploy from main after the merge.
+- **Suryansh:** redeploy the phone's node server from main (`bash scripts/phone_node.sh deploy`), now that PR #2 is merged.
 - **Suryansh:** model the shared network link in bursts (same evaluation, finding 2). The latency model counts the node's CPU queue but not uploads competing for one Wi-Fi link. Plan: count in-flight bytes per link (all of Debayush's nodes share one) and add a bandwidth term. Could also be presented as a stated limitation.
 - **Both:** don't change the running nodes (re-tune, rebuild, recreate, heavy jobs on the Docker laptop) while an evaluation run is in progress. Suryansh announces each run in this list with its start time before starting; Debayush logs node changes here before making them.
-- **Suryansh:** first full policy comparison on the real setup (`scripts/run_eval.py --profile bursty --repeats 3`, ~70 min, both laptops + phone on the hotspot, background apps closed). Run AFTER Debayush's edge2 re-tune is committed. Live carbon through the temporary launcher until the `electricity-maps` PR is merged.
-- **Suryansh:** YOLO evaluation after the edge2 re-tune.
-- **Suryansh:** review PR #3 (`electricity-maps`, live carbon wired into `create_app`) and PR #2 (`node-wait-ms`, once the edge2 re-tune is committed).
+- **Suryansh:** first full policy comparison on the real setup (`scripts/run_eval.py --profile bursty --repeats 3`, ~70 min, both laptops + phone on the hotspot, background apps closed). Unblocked: the edge2 re-tune is merged (PR #2). Live carbon comes through the temporary launcher until PR #3 is merged.
+- **Suryansh:** YOLO evaluation, edge2 included again (at 0.10 CPU: yolov8n_320 154 ms, yolov8n_640 594 ms vs the phone's 79 / 146).
+- **Suryansh:** review PR #3 (`electricity-maps`, live carbon wired into `create_app`).
+- **Debayush (small):** edge2's `network_kwh_per_gb = 0.0` comment in config.toml still says "same machine as the scheduler". edge2 now runs on your laptop across the hotspot. The value is fine (local hop, like edge1), but update the comment.
 - **Debayush:** finish live carbon data end to end on `electricity-maps`, then open a PR (Suryansh reviews):
   1. Bring the branch up to date with current `main`. `scheduler/carbon_provider.py` changed on main (see the 2026-11-18 provider entry): keep main's `CarbonIntensityProvider` class and add your `electricity_maps_fetcher` / `make_provider` after `static_fetcher`. Keep main's project notes and TEAM_LOG.
   2. Wire it into the scheduler: in `create_app()` (`scheduler/main.py`), pass `fetcher=electricity_maps_fetcher(key)` when `ELECTRICITY_MAPS_API_KEY` is set, and keep `offline_fetcher` otherwise. Pass only the fetcher: the Engine builds its own provider in background mode. Don't use `make_provider()` in the scheduler; it creates an inline provider that fetches inside requests. It's still fine for scripts.
@@ -24,6 +23,11 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
   4. Never commit the key: `.env` only; `.env.example` gets a placeholder.
 
 ## 2026-11-19
+
+### Suryansh: PR #2 merged (wait_ms + edge2 re-tune)
+- Reviewed PR #2: the `node/server.py` `wait_ms` change is correct; `docker-compose.yml` (edge2 `THREADS=1`, `cpu_quota` 1000) and edge2's `config.toml` baselines with their sources and limitations are sound.
+- Checked from the scheduler laptop: edge2 `/health` reports 1 thread; mobilenetv2 p50 **61.6 ms** with 1 s gaps (n=30), matching the phone's 61. Network p95 was 542 ms in that sample (median 58): the hotspot was spiky.
+- Merged `origin/node-wait-ms` into main. The only conflict was this log (both sides added entries; kept both). Handoffs updated: the comparison run and the YOLO evaluation are unblocked; the phone gets redeployed from main.
 
 ### Suryansh: charts for the policy comparison
 - `evaluation/compare_charts.py`, drawn by `scripts/run_eval.py` at the end of every run (into `results/<run>/charts/`), or redrawn with `scripts/plot_eval.py results/<run>`:
@@ -36,6 +40,23 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - `evaluation/plotstyle.py` now sets `OPENBLAS_NUM_THREADS=1` by default: on Suryansh's laptop numpy failed to allocate per-thread buffers with only 0.5 GB of commit memory free.
 - Test: rendering plus the label merge/spread logic. 74 pass.
 - Debayush: PR #3 is next in Suryansh's review queue.
+
+### Debayush: edge2 re-tuned with one thread: 0.10 CPU (PR #2)
+- Ran on Debayush's laptop 19:40-19:50 IST, plugged in, high-performance mode. **This overlapped Suryansh's comparison run (started 19:29) and is why it was aborted.** From now on node changes get logged here first, per the new "Both" handoff.
+- `docker-compose.yml`: edge2 `THREADS: "1"` (commit 99b3416; the clouds keep 2) and `cpu_quota` 2200 → **1000** (0.10 CPU, 10 ms period). Rebuilt edge2 on the laptop with `docker compose up -d --force-recreate edge2`; `/health` shows `"threads":1`.
+- Tuner (`scripts/tune_edge2.py --tol 0.05`, 1 s gaps, n=40 per step): 0.50 → 7 ms, 0.22 → 22, 0.15 → 38, 0.12 → 52, 0.11 → 56, 0.10 → 56-66 ms. Smooth this time, unlike the 0.12/0.13 cliff with 2 threads. Didn't get within 5% in 8 steps and kept 0.10. Full log: `measurements/edge2_retune_20261119.log`.
+- edge2 at 0.10 CPU vs the phone (p50 ms):
+
+  | | phone | edge2 | file |
+  |---|---|---|---|
+  | mobilenetv2, 1 s gaps | 61 | 65.8 (p95 85.7) | `measurements/edge2_mobilenetv2_t1_gap1s_20261119_194954.json` |
+  | mobilenetv2, back-to-back | 30 | 79.6 (p95 159.3) | `measurements/edge2_mobilenetv2_t1_20261119_195006.json` |
+  | yolov8n_320, 1 s gaps | 79 | 154.3 | tuner log (n=40) |
+  | yolov8n_640, 1 s gaps | 146 | 593.8 | tuner log (n=40) |
+
+- `config.toml` (edge2 only): `service_ms` baselines now 65.8 / 154.3 / 593.8 with their sources, and the CPU-limit comment rewritten with both known limitations (matches the phone only with gaps; YOLO 2-4x slower). `rtt_ms` unchanged; it's measured from the scheduler's laptop.
+- Also merged current `origin/main` (sensitivity sweeps) into `node-wait-ms`; only this log conflicted. 73 tests pass.
+- Suryansh: merge PR #2, then re-run the comparison. The YOLO evaluation can include edge2 again.
 
 ### Suryansh: sensitivity sweeps and charts (offline)
 - `evaluation/sensitivity.py` + `scripts/sensitivity.py`: five sweeps computed with the scheduler's own model (`evaluate()` / `select()`), no devices needed. Output: `results/sensitivity_20261119/` (5 charts, `summary.md` tables, `summary.json`). Static grid defaults from config.toml.
@@ -60,6 +81,16 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - Tests: `tests/test_policies.py` (each baseline's choice on the frozen config, round-robin cycle, fallbacks, API policy/reset) and `tests/test_evaluation.py` (workload determinism and shape, replay timing, metrics maths). 67 pass.
 - Dry run on 5 local fake nodes (smoke profile, 7 policies): the pipeline works end to end. With today's measured config, `latency_only` prefers the phone (97 ms predicted) over Mumbai (184 + 5 ms over the hotspot); the guide's "always Mumbai" assumed the old RTTs.
 - Debayush: nothing to do. The node API is unchanged; just don't be surprised by `policy=` on `/schedule`.
+
+### Debayush: main merged into node-wait-ms; PR #2 status
+- Merged `origin/main` into `node-wait-ms` (and into `electricity-maps`), so both branches have this log and the coordination rules. Tests: 48 pass on this branch.
+- `wait_ms` (`node/server.py`, PR #2): done. The Docker nodes on Debayush's laptop were rebuilt from this branch on 2026-11-18 and all four return `wait_ms`. Burst test, 10 concurrent mobilenetv2 requests on a local node: `wait_ms` 0.2, 9, 18, 29, 40, 49, 58, 69, 79, 91 ms with `service_ms` flat at 9-14 ms.
+- `scripts/tune_edge2.py` now waits 1 s between requests by default (`--gap 0` = old back-to-back), to match how the phone's 60 ms was measured.
+- edge2 re-tune, not finished. Laptop plugged in, high-performance mode:
+  - At the committed 0.22 CPU, mobilenetv2 took 36 ms with 1 s gaps, faster than the phone. The 68 ms measured from Suryansh's laptop was probably on battery or a lower power mode.
+  - The tuner then chose 0.13 CPU (`cpu_quota` 1300): mobilenetv2 62-73 ms, p95 141 ms; yolov8n_320 8.7 s and yolov8n_640 10.6 s (phone 79 / 146 ms). Between 0.12 and 0.13 CPU mobilenetv2 jumps from 97 to 62 ms.
+  - Likely cause (untested): `THREADS=2` on a fraction of one CPU; onnxruntime and ncnn worker threads spin while waiting and use up the quota. `docker-compose.yml` now runs edge2 with `THREADS=1` (the clouds keep 2); re-tune with it, then commit `cpu_quota` and the numbers here.
+  - On Debayush's laptop, `docker compose up -d --force-recreate` puts edge2 back to the committed 0.22. 0.13 was never committed.
 
 ### Suryansh: Debayush's branches don't have the team log yet
 - Checked on 2026-11-19: `node-wait-ms` (base 79841e5) and `electricity-maps` (base c86d420) were both created before `docs/TEAM_LOG.md` and the coordination section existed. Sessions on those branches read the old project notes. Debayush's 2026-11-18 status reached Suryansh as a pasted message, and its key points were copied into the handoffs by hand.
