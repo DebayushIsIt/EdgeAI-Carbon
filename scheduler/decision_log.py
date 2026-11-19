@@ -48,7 +48,9 @@ CREATE TABLE IF NOT EXISTS requests (
     score                 REAL,
     decision_us           REAL,                   -- time spent in decide(), first attempt
     error                 TEXT,
-    wait_ms               REAL                    -- queued at the node for its lock (NULL: node didn't report)
+    wait_ms               REAL,                   -- queued at the node for its lock (NULL: node didn't report)
+    policy                TEXT,                   -- routing policy (scheduler/policies.py)
+    actual_ug             REAL                    -- gCO2 with the measured service time (predicted_ug used the EWMA)
 );
 CREATE TABLE IF NOT EXISTS candidates (
     request_id            INTEGER NOT NULL REFERENCES requests(id),
@@ -84,9 +86,10 @@ class DecisionLog:
         self.db.executescript(SCHEMA)
         # Databases created before wait_ms existed: add the column instead of failing.
         cols = {row[1] for row in self.db.execute("PRAGMA table_info(requests)")}
-        if "wait_ms" not in cols:
-            self.db.execute("ALTER TABLE requests ADD COLUMN wait_ms REAL")
-            self.db.commit()
+        for col, typ in (("wait_ms", "REAL"), ("policy", "TEXT"), ("actual_ug", "REAL")):
+            if col not in cols:
+                self.db.execute(f"ALTER TABLE requests ADD COLUMN {col} {typ}")
+        self.db.commit()
 
     def log(
         self,
@@ -100,6 +103,8 @@ class DecisionLog:
         result: dict | None = None,
         decision_us: float | None = None,
         error: str | None = None,
+        policy: str = "carbon_aware",
+        actual_ug: float | None = None,
     ) -> int:
         final = attempts[-1].decision if attempts else None
         chosen = final.chosen_candidate if final and status == "ok" else None
@@ -107,14 +112,15 @@ class DecisionLog:
         cur = self.db.execute(
             """INSERT INTO requests (ts, model, latency_limit_ms, image_kb, status, chosen, reason,
                    attempts, predicted_latency_ms, predicted_ug, actual_latency_ms, service_ms,
-                   net_ms, met_limit, label, score, decision_us, error, wait_ms)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   net_ms, met_limit, label, score, decision_us, error, wait_ms, policy, actual_ug)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (time.time(), model, latency_limit_ms, image_kb, status,
              final.chosen if chosen else None, final.reason if chosen else None, len(attempts),
              chosen.latency_ms if chosen else None, chosen.gco2_ug if chosen else None,
              r.get("e2e_ms"), r.get("service_ms"), r.get("net_ms"),
              int(r["e2e_ms"] <= latency_limit_ms) if "e2e_ms" in r else None,
-             r.get("label"), r.get("score"), decision_us, error, r.get("wait_ms")),
+             r.get("label"), r.get("score"), decision_us, error, r.get("wait_ms"),
+             policy, actual_ug),
         )
         rid = cur.lastrowid
         rows = []

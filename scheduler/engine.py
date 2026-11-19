@@ -25,10 +25,11 @@ import time
 
 from .carbon_provider import CarbonIntensityProvider, Fetcher
 from .config import Settings
-from .decision import NoHealthyNodeError, decide
+from .decision import NoHealthyNodeError, evaluate
 from .decision_log import Attempt, DecisionLog
 from .dispatcher import BadRequest, Dispatcher, NodeDown, NodeRejected
 from .latency import NodeState
+from .policies import POLICIES, PolicyState, select
 
 
 CARBON_FETCH_TIMEOUT_S = 10.0
@@ -58,7 +59,8 @@ class Engine:
             retry_after_s=settings.carbon_retry_after_s, background=True)
         self.zones = sorted({spec.zone for spec in settings.nodes.values()} | {settings.origin_zone})
         self.states = {name: NodeState(spec) for name, spec in settings.nodes.items()}
-        self.last_choice: dict[str, str] = {}       # per model, for hysteresis
+        self.policy_state = PolicyState()           # hysteresis + round-robin, per policy
+        self.kinds = {name: spec.kind for name, spec in settings.nodes.items()}
         self._tasks: list[asyncio.Task] = []
 
     # ------------------------------------------------------------ carbon data
@@ -133,8 +135,11 @@ class Engine:
         self.log.close()
 
     # ------------------------------------------------------------ scheduling
-    async def schedule(self, image: bytes, model: str, latency_limit_ms: float) -> dict:
+    async def schedule(self, image: bytes, model: str, latency_limit_ms: float,
+                       policy: str = "carbon_aware") -> dict:
         s = self.settings
+        if policy not in POLICIES:
+            raise ScheduleError(400, f"unknown policy {policy!r}; known: {', '.join(POLICIES)}")
         if model not in s.request_kb:
             raise ScheduleError(400, f"unknown model {model!r}; known: {sorted(s.request_kb)}")
         if not image:
@@ -146,7 +151,7 @@ class Engine:
         excluded: set[str] = set()
         decision_us = None
         common = dict(model=model, latency_limit_ms=latency_limit_ms,
-                      image_kb=len(image) / 1000, states=self.states)
+                      image_kb=len(image) / 1000, states=self.states, policy=policy)
 
         while True:
             # Hard cap: one try per node at most, so a bug can never loop forever on a dead node.
@@ -158,8 +163,9 @@ class Engine:
             candidates = [st for n, st in self.states.items() if n not in excluded]
             t0 = time.perf_counter()
             try:
-                d = decide(candidates, model, latency_limit_ms, s, self.ci,
-                           self.last_choice.get(model))
+                cands = evaluate(candidates, model, latency_limit_ms, s, self.ci)
+                d = select(policy, cands, latency_limit_ms, s.hysteresis, self.kinds, model,
+                           self.policy_state)
             except NoHealthyNodeError:
                 rid = self.log.log(status="failed", attempts=attempts, decision_us=decision_us,
                                    error="no healthy node can serve this request", **common)
@@ -196,10 +202,14 @@ class Engine:
             now = self.clock()
             st.record_service(model, float(res["service_ms"]), s.ewma_alpha, now)
             st.record_rtt(float(res["net_ms"]), s.ewma_alpha, now)
-            self.last_choice[model] = d.chosen
-            rid = self.log.log(status="ok", attempts=attempts, result=res,
-                               decision_us=decision_us, **common)
             c = d.chosen_candidate
+            # carbon of what actually ran: compute energy scales with the measured service
+            # time (prediction used the EWMA); network energy doesn't depend on it
+            predicted_svc = snapshot[d.chosen][2] or float(res["service_ms"])
+            actual_ug = (c.carbon.compute_ug * float(res["service_ms"]) / predicted_svc
+                         + c.carbon.network_ug)
+            rid = self.log.log(status="ok", attempts=attempts, result=res,
+                               decision_us=decision_us, actual_ug=actual_ug, **common)
             return {
                 "request_id": rid,
                 "node": d.chosen,
@@ -213,11 +223,25 @@ class Engine:
                 "net_ms": res["net_ms"],
                 "met_limit": res["e2e_ms"] <= latency_limit_ms,
                 "predicted_latency_ms": c.latency_ms,
-                "gco2_ug": c.gco2_ug,
+                "gco2_ug": c.gco2_ug,                 # predicted at decision time
+                "actual_gco2_ug": actual_ug,          # with the measured service time
                 "ci_tier": c.ci.tier,
+                "policy": policy,
+                "decision_us": decision_us,
                 "runtime": res.get("runtime"),
                 "precision": res.get("precision"),
             }
+
+    def reset(self) -> None:
+        """Forget everything learned (EWMA estimates, hysteresis, round-robin), back to
+        config.toml baselines. For evaluation runs: every policy starts from the same
+        state. Health flags are kept. Refused while tasks are in flight."""
+        if any(st.queue for st in self.states.values()):
+            raise ScheduleError(409, "tasks in flight; reset when idle")
+        healthy = {n: st.healthy for n, st in self.states.items()}
+        self.states = {n: NodeState(spec, healthy=healthy[n])
+                       for n, spec in self.settings.nodes.items()}
+        self.policy_state.reset()
 
     def nodes_view(self) -> list[dict]:
         return [{

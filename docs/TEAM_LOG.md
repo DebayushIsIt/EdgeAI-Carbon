@@ -12,7 +12,10 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - **Debayush:** finish PR #2 (`node-wait-ms`): re-tune edge2 (planned: `THREADS=1`, then `scripts/tune_edge2.py` with 1 s gaps) and commit the result to `docker-compose.yml` and `config.toml` with a TEAM_LOG entry. The 0.13 CPU limit your containers run now exists only on your laptop; GitHub still says 0.22. Until then, edge2 YOLO takes ~10 s, so Suryansh runs YOLO tests without edge2.
 - **Suryansh:** review and merge PR #2 once the re-tune is in. The phone already runs PR #2's `server.py` (deployed from the branch on 2026-11-18); redeploy from main after the merge.
 - **Suryansh:** model the shared network link in bursts (same evaluation, finding 2). The latency model counts the node's CPU queue but not uploads competing for one Wi-Fi link. Plan: count in-flight bytes per link (all of Debayush's nodes share one) and add a bandwidth term. Could also be presented as a stated limitation.
+- **Both:** don't change the running nodes (re-tune, rebuild, recreate, heavy jobs on the Docker laptop) while an evaluation run is in progress. Suryansh announces each run in this list with its start time before starting; Debayush logs node changes here before making them.
+- **Suryansh:** first full policy comparison on the real setup (`scripts/run_eval.py --profile bursty --repeats 3`, ~70 min, both laptops + phone on the hotspot, background apps closed). Run AFTER Debayush's edge2 re-tune is committed. Live carbon through the temporary launcher until the `electricity-maps` PR is merged.
 - **Suryansh:** YOLO evaluation after the edge2 re-tune.
+- **Suryansh:** charts for the policy comparison (reuse `evaluation/plotstyle.py`) once the real run exists.
 - **Debayush:** finish live carbon data end to end on `electricity-maps`, then open a PR (Suryansh reviews):
   1. Bring the branch up to date with current `main`. `scheduler/carbon_provider.py` changed on main (see the 2026-11-18 provider entry): keep main's `CarbonIntensityProvider` class and add your `electricity_maps_fetcher` / `make_provider` after `static_fetcher`. Keep main's project notes and TEAM_LOG.
   2. Wire it into the scheduler: in `create_app()` (`scheduler/main.py`), pass `fetcher=electricity_maps_fetcher(key)` when `ELECTRICITY_MAPS_API_KEY` is set, and keep `offline_fetcher` otherwise. Pass only the fetcher: the Engine builds its own provider in background mode. Don't use `make_provider()` in the scheduler; it creates an inline provider that fetches inside requests. It's still fine for scripts.
@@ -20,6 +23,30 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
   4. Never commit the key: `.env` only; `.env.example` gets a placeholder.
 
 ## 2026-11-19
+
+### Suryansh: sensitivity sweeps and charts (offline)
+- `evaluation/sensitivity.py` + `scripts/sensitivity.py`: five sweeps computed with the scheduler's own model (`evaluate()` / `select()`), no devices needed. Output: `results/sensitivity_20261119/` (5 charts, `summary.md` tables, `summary.json`). Static grid defaults from config.toml.
+- Key numbers with today's measured config:
+  - **Network energy crossover: 0.88 Wh/GB** (mobilenetv2). Below it Stockholm is cleaner than the phone; config uses 2.0. For yolov8n_640 it is 2.10 Wh/GB, right at the config value, hence the YOLO near-tie. (Guide's Pi estimate: 0.96.)
+  - **Wall-plug k break-even: 2.83** (mobilenetv2), **1.19** (yolov8n_640); config k = 1.25.
+  - **Latency limit, edges busy (2 s queued):** below 250 ms nothing is feasible (fastest = Mumbai); 250–900 ms only Mumbai; from ~933 ms Stockholm; from 2.5 s the queued phone again. Exact thresholds are in summary.md.
+  - **Idle break-even:** the phone's 0.5 W idle costs 109 µg/s and pays back at **1.2 req/s vs us-east-1** and **2.5 req/s vs Stockholm**, against a capacity of ~17 req/s. (Guide's Pi: 4.7 and 11 req/s.)
+  - **Load (fluid model):** the edges absorb ~33 req/s (phone + Edge 2), then the excess spills to Stockholm. This ignores the shared Wi-Fi link, so it is an upper bound.
+- Charts follow the dataviz method: fixed colour per node, palette validated (all hard checks pass; low-contrast slots get direct labels plus the summary table), checked by rendering and fixing label collisions.
+- `tests/test_sensitivity.py`: crossovers agree with decide() on either side, guide's idle example (472.5 µg/s, 4.66 req/s) reproduced, limit thresholds, fluid model. A break-even k below 1 is reported as "none" (the phone is dirtier even with a lossless charger). 73 tests pass.
+- Added `matplotlib` to requirements.txt.
+
+### Suryansh: first full comparison aborted (edge2 re-tuned mid-run)
+- Started 19:29 (bursty × 3, live carbon). Debayush began re-tuning edge2 during the run, which changes edge2 and loads the cloud containers' CPU, so policies would have been measured on different setups. Stopped at 19:38 after 2 of 21 policy runs (edge_only 34.6 µg, 177/178 within limit; latency_only 46.6 µg, 175/178). The data is kept locally in `data/` (not committed, not evaluation data).
+- New handoff for both of us: no node changes during an announced run. The comparison re-runs after the edge2 re-tune is committed.
+
+### Suryansh: evaluation framework (policies, workloads, runner, analysis)
+- `scheduler/policies.py`: ours (`carbon_aware`) plus the guide's baselines (`cloud_only` → us_east_1, `edge_only`, `round_robin`, `latency_only`, `greenest_grid`, `prd_score` = 0.6·CI + 0.4·ms), selected per request with `POST /schedule?policy=`. All policies choose from the same `evaluate()` candidates, so predictions and logs are comparable. Hysteresis and round-robin memory are kept per policy.
+- Scheduler: replies and the SQLite log now include `policy`, `decision_us`, and `actual_gco2_ug`, the carbon of what actually ran (compute energy rescaled from the predicted EWMA service time to the measured one; network energy unchanged). New `requests` columns `policy` and `actual_ug`, migrated automatically. New endpoints: `POST /reset` (evaluation only; back to config.toml baselines, refused while tasks are in flight) and `GET /policies`.
+- `evaluation/`: seeded workloads (`workload.py`; profiles smoke, quiet, bursty, heavy; limits 250/1000/3000 ms with shares 20/60/20%), the runner (`runner.py`; identical workload per policy in a repeat, `/reset` before each policy, shuffled order, cooldown), and analysis (`analyze.py`). CLIs: `scripts/run_eval.py` and `scripts/analyze_eval.py`. Output goes to `results/<timestamp>_<profile>/`.
+- Tests: `tests/test_policies.py` (each baseline's choice on the frozen config, round-robin cycle, fallbacks, API policy/reset) and `tests/test_evaluation.py` (workload determinism and shape, replay timing, metrics maths). 67 pass.
+- Dry run on 5 local fake nodes (smoke profile, 7 policies): the pipeline works end to end. With today's measured config, `latency_only` prefers the phone (97 ms predicted) over Mumbai (184 + 5 ms over the hotspot); the guide's "always Mumbai" assumed the old RTTs.
+- Debayush: nothing to do. The node API is unchanged; just don't be surprised by `policy=` on `/schedule`.
 
 ### Debayush: main merged into node-wait-ms; PR #2 status
 - Merged `origin/main` into `node-wait-ms` (and into `electricity-maps`), so both branches have this log and the coordination rules. Tests: 48 pass on this branch.
