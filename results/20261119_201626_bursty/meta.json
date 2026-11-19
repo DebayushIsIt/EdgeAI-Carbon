@@ -1,0 +1,428 @@
+{
+ "started": "2026-11-19T20:16:27",
+ "git_commit": "754cd15",
+ "note": "Full policy comparison, 2026-11-19 evening. main 754cd15 (PR #2 + PR #3 merged): scheduler started normally (uvicorn scheduler.main:app) with live Electricity Maps (IN-SO 568, IN-WE 671, US-MIDA-PJM 387, SE-SE3 46 at start). edge1 = phone (THREADS=2, warm-up 71.5 ms); edge2 + clouds on Debayush's laptop (edge2 THREADS=1 at 0.10 CPU, warm-up 51.2 ms; clouds 5.2-5.7 ms). One phone hotspot. Suryansh's laptop Wi-Fi background ~0 KB/s, commit free 2.9 GB. Run announced in TEAM_LOG.",
+ "scheduler": "http://127.0.0.1:8080",
+ "profile": {
+  "name": "bursty",
+  "duration_s": 180,
+  "base_rate_per_s": 0.5,
+  "bursts": [
+   {
+    "start_s": 40,
+    "duration_s": 10,
+    "rate_per_s": 4.0
+   },
+   {
+    "start_s": 110,
+    "duration_s": 10,
+    "rate_per_s": 4.0
+   }
+  ],
+  "limits_ms": {
+   "250": 0.2,
+   "1000": 0.6,
+   "3000": 0.2
+  },
+  "models": {
+   "mobilenetv2": 1.0
+  }
+ },
+ "policies": [
+  "carbon_aware",
+  "cloud_only",
+  "edge_only",
+  "round_robin",
+  "latency_only",
+  "greenest_grid",
+  "prd_score"
+ ],
+ "repeats": 3,
+ "seed": 1,
+ "cooldown_s": 20.0,
+ "image_kb": 112.984,
+ "config_toml": "# EdgeAI Carbon: every model parameter lives here, nowhere else.\n#\n# \u2691 marks an ESTIMATE. Replace it with a measured value and note how it was\n# measured (runtime, precision, model, date). Service-time entries carry\n# `measured = false` until then, so the code and logs can tell them apart.\n#\n# Units: power W, time ms, energy J, carbon intensity gCO2/kWh, carbon \u00b5g/inference.\n\n[scheduler]\nlatency_headroom = 0.9      # keep nodes with L <= 0.9 x latency_limit\nhysteresis = 0.05           # keep last node if within 5% of the best G\newma_alpha = 0.2            # weight of the newest service-time / RTT sample\nestimate_half_life_s = 20   # a node not heard from for estimate_grace_s: its learned RTT / service time\nestimate_grace_s = 5        #   relaxes toward the measured baseline below, the gap halving every 20 s\nhealth_interval_s = 3       # GET /health on every node this often; a failed check marks the node down\nhealth_timeout_s = 2\nrequest_timeout_s = 30      # one dispatch to a node\ndb_path = \"data/scheduler.db\"   # SQLite decision log (relative to the repo root; gitignored)\n\n[network]\norigin_zone = \"IN-SO\"       # grid where requests start (the client); CI_path = (CI_origin + CI_node) / 2\nwan_kwh_per_gb = 0.002      # \u2691 published estimate; very uncertain, swept in the sensitivity analysis\n\n[carbon]\ncache_ttl_s = 300           # Electricity Maps value is reused for 5 min\nretry_after_s = 60          # after a failed fetch, don't retry that zone for 60 s (serve last known/default)\nrefresh_check_s = 10        # background task checks for due zones this often; requests never fetch\n\n[carbon.default_ci]         # \u2691 static fallback, used only if the API has never answered. Verify zone keys via /v3/zones.\n\"IN-SO\" = 630\n\"IN-WE\" = 660\n\"US-MIDA-PJM\" = 390\n\"SE-SE3\" = 35\n\n[models.mobilenetv2]\nrequest_kb = 120            # \u2691 image upload + response\n\n[models.yolov8n_320]\nrequest_kb = 120            # \u2691 same image; lighter YOLO\n\n[models.yolov8n_640]\nrequest_kb = 120            # \u2691 same image; heavier model\n# Bench image tests/fixtures/sample.jpg is 113 KB (640x480 JPEG q90); real request sizes still \u2691.\n\n\n# ---------------------------------------------------------------- nodes\n# k = PUE for cloud nodes, wall-plug factor (charger loss) for the phone.\n# network_kwh_per_gb: omit to use the WAN value above.\n\n[nodes.edge1]               # Redmi Note 9 Pro, Debian in Termux\nkind = \"edge\"\nzone = \"IN-SO\"\ntransport = \"http\"\nhost_env = \"PHONE_HOST\"     # set by scripts/find_phone.py; the IP changes on the hotspot\nport = 8000\nrtt_ms = 37                 # measured 2026-11-18 from the scheduler laptop: e2e - service, p50, 113 KB upload\n                            #   over hotspot, REUSED connection (as the scheduler's httpx client), 1 s idle\n                            #   between requests: mobilenetv2 36.5, yolov8n_640 40.0 ms.\n                            #   Back-to-back requests: 24-28 ms. Old method (new connection per request,\n                            #   2026-11-16 value 82): 75-83 ms. measurements/edge1_*_20261118_19*.json\n                            # Service time depends on load (CPU clock): back-to-back mobilenetv2 runs 30 ms,\n                            #   with 1 s gaps 61 ms. Values below are the gap (typical bursty) case.\np_idle_w = 0.5              # measured 2026-11-16, battery V*I via Termux:API, unplugged, server idle (0.42-0.75 W)\np_active_w = 3.2            # fitted to measured battery energy per inference (scripts/measure_power.py):\n                            #   mobilenetv2 0.166 J (model gives 0.162), yolov8n_640 0.368 J (model 0.394)\n                            #   includes decode, HTTP and Wi-Fi rx, i.e. the real marginal cost of a request\nk = 1.25                    # \u2691 wall-plug factor (charger ~80% efficient): battery J -> grid J. Needs a USB meter\nnetwork_kwh_per_gb = 0.0    # \u2691 local hotspot hop only, no WAN; not yet estimated\n# Server runs with THREADS=2: fastest on SM7125 (2 big cores). 4 and 6 threads were slower.\n\n[nodes.edge1.models.mobilenetv2]\nservice_ms = 60             # measured 2026-11-16, p50 of 100 (mean 60.3, p95 69.9); model call alone 41 ms\nruntime = \"onnxruntime\"\nprecision = \"fp32\"\nmeasured = true\n\n[nodes.edge1.models.yolov8n_320]\nservice_ms = 79             # measured 2026-11-16, p50 of 100 (mean 78.4, p95 87.6)\nruntime = \"ncnn\"\nprecision = \"fp32\"\nmeasured = true\n\n[nodes.edge1.models.yolov8n_640]\nservice_ms = 146            # measured 2026-11-16, p50 of 100 (mean 148.7, p95 158.7)\nruntime = \"ncnn\"\nprecision = \"fp32\"\nmeasured = true\n\n[nodes.edge2]               # Docker on the laptop, CPU-limited to match the phone, phone's power profile\n# CPU limit 0.10 (cpu_quota 1000 / cpu_period 10000) with THREADS=1, tuned 2026-11-19 with\n# scripts/tune_edge2.py, 1 s gaps, Debayush's laptop plugged in and in high-performance mode (on battery\n# or a lower power mode edge2 gets slower; at the old 0.22 it was 36 ms in this mode). Log:\n# measurements/edge2_retune_20261119.log. With THREADS=2, 0.13 CPU made YOLO take 9-11 s (threads\n# spin-waiting on the quota), hence one thread.\n# Known limitations:\n# - mobilenetv2 matches the phone only with idle gaps: edge2 65.8 ms with 1 s gaps vs the phone's 61,\n#   but 79.6 ms back-to-back vs the phone's 30 (the phone clocks up under load, the throttled\n#   container slows down). Tuned to the gap case (bursty traffic).\n# - YOLO does NOT match: ncnn is much faster on the phone's ARM cores than on throttled x86\n#   (yolov8n_320 154 vs 79 ms, yolov8n_640 594 vs 146 ms).\nkind = \"edge\"\nzone = \"IN-SO\"\ntransport = \"http\"\nhost_env = \"NODES_HOST\"     # IP of the laptop running the Docker nodes; set by scripts/find_nodes.py\nhost = \"127.0.0.1\"          # used when NODES_HOST is unset (Docker nodes on this laptop)\nport = 8001\nrtt_ms = 56                 # measured 2026-11-18 from the scheduler laptop to Debayush's laptop over shared\n                            #   Wi-Fi: e2e - service, p50, reused connection, 1 s gaps. Back-to-back 67,\n                            #   new connection 108. On his own laptop (localhost) it was 20.\n                            # Service time then (0.22 CPU, 2 threads) was 68 (gaps) / 88 (back-to-back) ms.\np_idle_w = 0.5              # copied from edge1 (edge2 emulates the phone)\np_active_w = 3.2            # copied from edge1\nk = 1.25                    # \u2691 copied from edge1\nnetwork_kwh_per_gb = 0.0    # \u2691 local hotspot hop to Debayush's laptop only, no WAN (like edge1); not yet estimated\n\n[nodes.edge2.models.mobilenetv2]\nservice_ms = 65.8           # measured 2026-11-19, p50 of 100, 1 s gaps (mean 64.3, p95 85.7; back-to-back p50 79.6). measurements/edge2_mobilenetv2_t1_gap1s_20261119_194954.json\nruntime = \"onnxruntime\"\nprecision = \"fp32\"\nmeasured = true\n\n[nodes.edge2.models.yolov8n_320]\nservice_ms = 154.3          # measured 2026-11-19, p50 of 40, 1 s gaps (p95 178.0), tuner check at 0.10 CPU. measurements/edge2_retune_20261119.log\nruntime = \"ncnn\"\nprecision = \"fp32\"\nmeasured = true\n\n[nodes.edge2.models.yolov8n_640]\nservice_ms = 593.8          # measured 2026-11-19, p50 of 40, 1 s gaps (p95 665.1), tuner check at 0.10 CPU. measurements/edge2_retune_20261119.log\nruntime = \"ncnn\"\nprecision = \"fp32\"\nmeasured = true\n\n# Cloud VM: 2 vCPU, Cloud Carbon Footprint coefficients 0.74 / 3.5 W per vCPU.\n# Emulated by laptop Docker containers (cpus 2), so service times are the laptop's CPU, not a cloud VM's.\n[nodes.mumbai]\nkind = \"cloud\"\nzone = \"IN-WE\"\ntransport = \"http\"\nhost_env = \"NODES_HOST\"     # IP of the laptop running the Docker nodes; set by scripts/find_nodes.py\nhost = \"127.0.0.1\"          # used when NODES_HOST is unset (Docker nodes on this laptop)\nport = 8101\nrtt_ms = 184                # measured 2026-11-18 from the scheduler laptop over shared Wi-Fi + netem 30 ms:\n                            #   p50, reused connection, 1 s gaps (TCP restarts slow start after idle).\n                            #   Back-to-back 65, new connection 191. Old value 154 (new conn, localhost).\np_idle_w = 1.48             # \u2691\np_active_w = 7.0            # \u2691\nk = 1.135                   # \u2691 PUE\n\n[nodes.mumbai.models.mobilenetv2]\nservice_ms = 5.3            # measured 2026-11-18, p50 of 100 (mean 5.3, p95 5.7). measurements/mumbai_mobilenetv2_t2_20261118_005536.json\nruntime = \"onnxruntime\"\nprecision = \"fp32\"\nmeasured = true\n\n[nodes.mumbai.models.yolov8n_320]\nservice_ms = 10.9           # measured 2026-11-18, p50 of 100 (mean 11.1, p95 13.0). measurements/mumbai_yolov8n_320_t2_20261118_010031.json\nruntime = \"ncnn\"\nprecision = \"fp32\"\nmeasured = true\n\n[nodes.mumbai.models.yolov8n_640]\nservice_ms = 38.4           # measured 2026-11-18, p50 of 100 (mean 39.0, p95 44.8). measurements/mumbai_yolov8n_640_t2_20261118_010609.json\nruntime = \"ncnn\"\nprecision = \"fp32\"\nmeasured = true\n\n[nodes.us_east_1]\nkind = \"cloud\"\nzone = \"US-MIDA-PJM\"\ntransport = \"http\"\nhost_env = \"NODES_HOST\"     # IP of the laptop running the Docker nodes; set by scripts/find_nodes.py\nhost = \"127.0.0.1\"          # used when NODES_HOST is unset (Docker nodes on this laptop)\nport = 8102\nrtt_ms = 897                # measured 2026-11-18 from the scheduler laptop over shared Wi-Fi + netem 270 ms:\n                            #   p50, reused connection, 1 s gaps (TCP restarts slow start after idle).\n                            #   Back-to-back 314, new connection 1398. Old value 1354 (new conn, localhost).\np_idle_w = 1.48             # \u2691\np_active_w = 7.0            # \u2691\nk = 1.135                   # \u2691 PUE\n\n[nodes.us_east_1.models.mobilenetv2]\nservice_ms = 5.3            # measured 2026-11-18, p50 of 100 (mean 5.4, p95 6.1). measurements/us_east_1_mobilenetv2_t2_20261118_005808.json\nruntime = \"onnxruntime\"\nprecision = \"fp32\"\nmeasured = true\n\n[nodes.us_east_1.models.yolov8n_320]\nservice_ms = 11.3           # measured 2026-11-18, p50 of 100 (mean 11.6, p95 13.4). measurements/us_east_1_yolov8n_320_t2_20261118_010304.json\nruntime = \"ncnn\"\nprecision = \"fp32\"\nmeasured = true\n\n[nodes.us_east_1.models.yolov8n_640]\nservice_ms = 40.8           # measured 2026-11-18, p50 of 100 (mean 40.6, p95 44.9). measurements/us_east_1_yolov8n_640_t2_20261118_010845.json\nruntime = \"ncnn\"\nprecision = \"fp32\"\nmeasured = true\n\n[nodes.stockholm]\nkind = \"cloud\"\nzone = \"SE-SE3\"\ntransport = \"http\"\nhost_env = \"NODES_HOST\"     # IP of the laptop running the Docker nodes; set by scripts/find_nodes.py\nhost = \"127.0.0.1\"          # used when NODES_HOST is unset (Docker nodes on this laptop)\nport = 8103\nrtt_ms = 833                # measured 2026-11-18 from the scheduler laptop over shared Wi-Fi + netem 190 ms:\n                            #   p50, reused connection, 1 s gaps (TCP restarts slow start after idle).\n                            #   Back-to-back 219, new connection 1013. Old value 954 (new conn, localhost).\np_idle_w = 1.48             # \u2691\np_active_w = 7.0            # \u2691\nk = 1.135                   # \u2691 PUE\n\n[nodes.stockholm.models.mobilenetv2]\nservice_ms = 5.3            # measured 2026-11-18, p50 of 100 (mean 5.4, p95 5.9). measurements/stockholm_mobilenetv2_t2_20261118_005954.json\nruntime = \"onnxruntime\"\nprecision = \"fp32\"\nmeasured = true\n\n[nodes.stockholm.models.yolov8n_320]\nservice_ms = 11.2           # measured 2026-11-18, p50 of 100 (mean 11.2, p95 12.1). measurements/stockholm_yolov8n_320_t2_20261118_010450.json\nruntime = \"ncnn\"\nprecision = \"fp32\"\nmeasured = true\n\n[nodes.stockholm.models.yolov8n_640]\nservice_ms = 38.5           # measured 2026-11-18, p50 of 100 (mean 39.3, p95 44.9). measurements/stockholm_yolov8n_640_t2_20261118_011035.json\nruntime = \"ncnn\"\nprecision = \"fp32\"\nmeasured = true",
+ "nodes_at_start": [
+  {
+   "node": "edge1",
+   "kind": "edge",
+   "zone": "IN-SO",
+   "healthy": true,
+   "host": "172.17.2.79",
+   "port": 8000,
+   "queue": 0,
+   "rtt_ms": 37.0,
+   "service_ms": {
+    "mobilenetv2": 60,
+    "yolov8n_320": 79,
+    "yolov8n_640": 146
+   }
+  },
+  {
+   "node": "edge2",
+   "kind": "edge",
+   "zone": "IN-SO",
+   "healthy": true,
+   "host": "172.17.2.4",
+   "port": 8001,
+   "queue": 0,
+   "rtt_ms": 56.0,
+   "service_ms": {
+    "mobilenetv2": 65.8,
+    "yolov8n_320": 154.3,
+    "yolov8n_640": 593.8
+   }
+  },
+  {
+   "node": "mumbai",
+   "kind": "cloud",
+   "zone": "IN-WE",
+   "healthy": true,
+   "host": "172.17.2.4",
+   "port": 8101,
+   "queue": 0,
+   "rtt_ms": 184.0,
+   "service_ms": {
+    "mobilenetv2": 5.3,
+    "yolov8n_320": 10.9,
+    "yolov8n_640": 38.4
+   }
+  },
+  {
+   "node": "us_east_1",
+   "kind": "cloud",
+   "zone": "US-MIDA-PJM",
+   "healthy": true,
+   "host": "172.17.2.4",
+   "port": 8102,
+   "queue": 0,
+   "rtt_ms": 897.0,
+   "service_ms": {
+    "mobilenetv2": 5.3,
+    "yolov8n_320": 11.3,
+    "yolov8n_640": 40.8
+   }
+  },
+  {
+   "node": "stockholm",
+   "kind": "cloud",
+   "zone": "SE-SE3",
+   "healthy": true,
+   "host": "172.17.2.4",
+   "port": 8103,
+   "queue": 0,
+   "rtt_ms": 833.0,
+   "service_ms": {
+    "mobilenetv2": 5.3,
+    "yolov8n_320": 11.2,
+    "yolov8n_640": 38.5
+   }
+  }
+ ],
+ "carbon_at_start": {
+  "zones": {
+   "IN-SO": {
+    "g_per_kwh": 568.0,
+    "tier": "cache",
+    "age_s": 10.0,
+    "last_failure_s_ago": null
+   },
+   "IN-WE": {
+    "g_per_kwh": 671.0,
+    "tier": "cache",
+    "age_s": 10.0,
+    "last_failure_s_ago": null
+   },
+   "SE-SE3": {
+    "g_per_kwh": 46.0,
+    "tier": "cache",
+    "age_s": 10.0,
+    "last_failure_s_ago": null
+   },
+   "US-MIDA-PJM": {
+    "g_per_kwh": 387.0,
+    "tier": "cache",
+    "age_s": 10.0,
+    "last_failure_s_ago": null
+   }
+  },
+  "fetch_calls": 4
+ },
+ "runs": [
+  {
+   "repeat": 0,
+   "policy": "edge_only",
+   "started": 1795099587.28331,
+   "duration_s": 178.3,
+   "requests": 178,
+   "ok": 178
+  },
+  {
+   "repeat": 0,
+   "policy": "latency_only",
+   "started": 1795099785.602398,
+   "duration_s": 178.2,
+   "requests": 178,
+   "ok": 178
+  },
+  {
+   "repeat": 0,
+   "policy": "cloud_only",
+   "started": 1795099983.836627,
+   "duration_s": 178.7,
+   "requests": 178,
+   "ok": 178
+  },
+  {
+   "repeat": 0,
+   "policy": "greenest_grid",
+   "started": 1795100182.5570507,
+   "duration_s": 178.8,
+   "requests": 178,
+   "ok": 178
+  },
+  {
+   "repeat": 0,
+   "policy": "carbon_aware",
+   "started": 1795100381.4109545,
+   "duration_s": 178.3,
+   "requests": 178,
+   "ok": 178
+  },
+  {
+   "repeat": 0,
+   "policy": "round_robin",
+   "started": 1795100579.6876767,
+   "duration_s": 178.3,
+   "requests": 178,
+   "ok": 178
+  },
+  {
+   "repeat": 0,
+   "policy": "prd_score",
+   "started": 1795100778.0185146,
+   "duration_s": 178.6,
+   "requests": 178,
+   "ok": 178
+  },
+  {
+   "repeat": 1,
+   "policy": "round_robin",
+   "started": 1795100976.5965612,
+   "duration_s": 178.7,
+   "requests": 142,
+   "ok": 142
+  },
+  {
+   "repeat": 1,
+   "policy": "latency_only",
+   "started": 1795101175.29593,
+   "duration_s": 178.2,
+   "requests": 142,
+   "ok": 142
+  },
+  {
+   "repeat": 1,
+   "policy": "edge_only",
+   "started": 1795101373.5010133,
+   "duration_s": 178.4,
+   "requests": 142,
+   "ok": 142
+  },
+  {
+   "repeat": 1,
+   "policy": "greenest_grid",
+   "started": 1795101571.898763,
+   "duration_s": 178.5,
+   "requests": 142,
+   "ok": 142
+  },
+  {
+   "repeat": 1,
+   "policy": "cloud_only",
+   "started": 1795101770.3949013,
+   "duration_s": 178.7,
+   "requests": 142,
+   "ok": 142
+  },
+  {
+   "repeat": 1,
+   "policy": "carbon_aware",
+   "started": 1795101969.1375082,
+   "duration_s": 178.5,
+   "requests": 142,
+   "ok": 142
+  },
+  {
+   "repeat": 1,
+   "policy": "prd_score",
+   "started": 1795102167.6183848,
+   "duration_s": 178.9,
+   "requests": 142,
+   "ok": 142
+  },
+  {
+   "repeat": 2,
+   "policy": "greenest_grid",
+   "started": 1795102366.546738,
+   "duration_s": 180.6,
+   "requests": 179,
+   "ok": 179
+  },
+  {
+   "repeat": 2,
+   "policy": "edge_only",
+   "started": 1795102567.1921313,
+   "duration_s": 180.0,
+   "requests": 179,
+   "ok": 179
+  },
+  {
+   "repeat": 2,
+   "policy": "carbon_aware",
+   "started": 1795102767.22266,
+   "duration_s": 180.1,
+   "requests": 179,
+   "ok": 179
+  },
+  {
+   "repeat": 2,
+   "policy": "cloud_only",
+   "started": 1795102967.3147109,
+   "duration_s": 180.7,
+   "requests": 179,
+   "ok": 179
+  },
+  {
+   "repeat": 2,
+   "policy": "round_robin",
+   "started": 1795103168.025812,
+   "duration_s": 180.8,
+   "requests": 179,
+   "ok": 179
+  },
+  {
+   "repeat": 2,
+   "policy": "prd_score",
+   "started": 1795103368.8931832,
+   "duration_s": 180.6,
+   "requests": 179,
+   "ok": 179
+  },
+  {
+   "repeat": 2,
+   "policy": "latency_only",
+   "started": 1795103569.4781072,
+   "duration_s": 180.1,
+   "requests": 179,
+   "ok": 179
+  }
+ ],
+ "finished": "2026-11-19T21:26:09",
+ "carbon_at_end": {
+  "zones": {
+   "IN-SO": {
+    "g_per_kwh": 579.0,
+    "tier": "cache",
+    "age_s": 276.9,
+    "last_failure_s_ago": null
+   },
+   "IN-WE": {
+    "g_per_kwh": 675.0,
+    "tier": "cache",
+    "age_s": 276.9,
+    "last_failure_s_ago": null
+   },
+   "SE-SE3": {
+    "g_per_kwh": 44.0,
+    "tier": "cache",
+    "age_s": 276.9,
+    "last_failure_s_ago": null
+   },
+   "US-MIDA-PJM": {
+    "g_per_kwh": 379.0,
+    "tier": "cache",
+    "age_s": 276.9,
+    "last_failure_s_ago": null
+   }
+  },
+  "fetch_calls": 56
+ },
+ "nodes_at_end": [
+  {
+   "node": "edge1",
+   "kind": "edge",
+   "zone": "IN-SO",
+   "healthy": true,
+   "host": "172.17.2.79",
+   "port": 8000,
+   "queue": 0,
+   "rtt_ms": 127.8,
+   "service_ms": {
+    "mobilenetv2": 71.5,
+    "yolov8n_320": 79,
+    "yolov8n_640": 146
+   }
+  },
+  {
+   "node": "edge2",
+   "kind": "edge",
+   "zone": "IN-SO",
+   "healthy": true,
+   "host": "172.17.2.4",
+   "port": 8001,
+   "queue": 0,
+   "rtt_ms": 170.4,
+   "service_ms": {
+    "mobilenetv2": 61.1,
+    "yolov8n_320": 154.3,
+    "yolov8n_640": 593.8
+   }
+  },
+  {
+   "node": "mumbai",
+   "kind": "cloud",
+   "zone": "IN-WE",
+   "healthy": true,
+   "host": "172.17.2.4",
+   "port": 8101,
+   "queue": 0,
+   "rtt_ms": 188.6,
+   "service_ms": {
+    "mobilenetv2": 5.2,
+    "yolov8n_320": 10.9,
+    "yolov8n_640": 38.4
+   }
+  },
+  {
+   "node": "us_east_1",
+   "kind": "cloud",
+   "zone": "US-MIDA-PJM",
+   "healthy": true,
+   "host": "172.17.2.4",
+   "port": 8102,
+   "queue": 0,
+   "rtt_ms": 897.0,
+   "service_ms": {
+    "mobilenetv2": 5.3,
+    "yolov8n_320": 11.3,
+    "yolov8n_640": 40.8
+   }
+  },
+  {
+   "node": "stockholm",
+   "kind": "cloud",
+   "zone": "SE-SE3",
+   "healthy": true,
+   "host": "172.17.2.4",
+   "port": 8103,
+   "queue": 0,
+   "rtt_ms": 833.0,
+   "service_ms": {
+    "mobilenetv2": 5.3,
+    "yolov8n_320": 11.2,
+    "yolov8n_640": 38.5
+   }
+  }
+ ]
+}

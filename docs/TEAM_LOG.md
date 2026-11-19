@@ -9,15 +9,31 @@ Newest entries first. Each entry gives the date, who made it, what changed, and 
 
 Things waiting on someone. Remove an item, in the same commit, when it's done.
 
-- **RUN IN PROGRESS (2026-11-19, from 20:12 IST, ~70 min):** full policy comparison (bursty × 3). **Debayush: don't change, rebuild, recreate or load the Docker nodes or your laptop until this item is removed.**
 - **Suryansh:** model the shared network link in bursts (same evaluation, finding 2). The latency model counts the node's CPU queue but not uploads competing for one Wi-Fi link. Plan: count in-flight bytes per link (all of Debayush's nodes share one) and add a bandwidth term. Could also be presented as a stated limitation.
 - **Both:** don't change the running nodes (re-tune, rebuild, recreate, heavy jobs on the Docker laptop) while an evaluation run is in progress. Suryansh announces each run in this list with its start time before starting; Debayush logs node changes here before making them.
-- **Suryansh:** first full policy comparison on the real setup (`scripts/run_eval.py --profile bursty --repeats 3`, ~70 min, both laptops + phone on the hotspot, background apps closed). Unblocked: the edge2 re-tune is merged (PR #2). Start the scheduler normally (`uvicorn scheduler.main:app`); live carbon is built in since PR #3.
 - **Suryansh:** YOLO evaluation, edge2 included again (at 0.10 CPU: yolov8n_320 154 ms, yolov8n_640 594 ms vs the phone's 79 / 146).
 - **Debayush:** run `python scripts/check_carbon.py` once with your own key in `.env` (all four zones should print live values), and note the result here.
 - **Debayush (nit):** `make_provider()`'s docstring says "Provider for the running scheduler", but the scheduler must not use it (it fetches inline); the project notes already say scripts only. Reword the docstring.
 
 ## 2026-11-19
+
+### Suryansh: first full policy comparison (bursty × 3, live carbon) — results/20261119_201626_bursty
+- 7 policies × 3 repeats, 3,493 requests, all ok, no retries; live Electricity Maps throughout. Scheduler started normally (main 754cd15).
+
+| policy | µg/inference | vs cloud-only | over limit | p50 / p95 ms |
+|---|---|---|---|---|
+| carbon_aware (ours) | 41.6 ± 2.2 | −65% | 13% ± 7 | 182 / 1631 |
+| edge_only | 36.5 ± 3.0 | −69% | 16% ± 20 | 225 / 10123 |
+| latency_only | 57.6 ± 10.2 | −51% | 5% ± 2 | 167 / 408 |
+| greenest_grid | 74.8 ± 0.6 | −37% | 26% ± 2 | 649 / 1044 |
+| prd_score | 74.8 ± 0.3 | −37% | 30% ± 3 | 740 / 1046 |
+| round_robin | 84.0 ± 1.0 | −29% | 30% ± 8 | 614 / 1909 |
+| cloud_only | 118.4 ± 0.1 | — | 49% ± 4 | 800 / 1435 |
+
+- Ours: 65% below cloud-only, 44% below the grid-only baselines (greenest grid, PRD score), and fewer deadline misses than every baseline except latency_only (which spends 38% more carbon). edge_only is 5 µg cleaner but has a 10 s p95 tail (its queue runs away in bursts) and 2× the spread in misses.
+- Hysteresis question (repeat 1 had ours putting 79% on edge2): across 3 repeats ours misses 13% vs edge_only 16%, and edge_only skews to edge2 too (68%), so the skew comes from edge2 looking faster in the latency estimates (the phone's learned RTT runs higher), not from hysteresis. No fix needed now; noted as future work (tie-break equal-carbon nodes on latency).
+- 250 ms limit is the hard case for everyone (ours 34% over, same as edge_only); that's the shared Wi-Fi link (finding 2).
+- Charts in `charts/`; the trade-off chart's labels cross some error bars, polish later.
 
 ### Suryansh: PR #3 merged (live Electricity Maps in the scheduler)
 - Reviewed PR #3:
