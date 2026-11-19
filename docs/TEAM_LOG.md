@@ -9,7 +9,6 @@ Newest entries first. Each entry gives the date, who made it, what changed, and 
 
 Things waiting on someone. Remove an item, in the same commit, when it's done.
 
-- **Suryansh:** redeploy the phone's node server from main (`bash scripts/phone_node.sh deploy`), now that PR #2 is merged.
 - **Suryansh:** model the shared network link in bursts (same evaluation, finding 2). The latency model counts the node's CPU queue but not uploads competing for one Wi-Fi link. Plan: count in-flight bytes per link (all of Debayush's nodes share one) and add a bandwidth term. Could also be presented as a stated limitation.
 - **Both:** don't change the running nodes (re-tune, rebuild, recreate, heavy jobs on the Docker laptop) while an evaluation run is in progress. Suryansh announces each run in this list with its start time before starting; Debayush logs node changes here before making them.
 - **Suryansh:** first full policy comparison on the real setup (`scripts/run_eval.py --profile bursty --repeats 3`, ~70 min, both laptops + phone on the hotspot, background apps closed). Unblocked: the edge2 re-tune is merged (PR #2). Live carbon comes through the temporary launcher until PR #3 is merged.
@@ -28,6 +27,7 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - Reviewed PR #2: the `node/server.py` `wait_ms` change is correct; `docker-compose.yml` (edge2 `THREADS=1`, `cpu_quota` 1000) and edge2's `config.toml` baselines with their sources and limitations are sound.
 - Checked from the scheduler laptop: edge2 `/health` reports 1 thread; mobilenetv2 p50 **61.6 ms** with 1 s gaps (n=30), matching the phone's 61. Network p95 was 542 ms in that sample (median 58): the hotspot was spiky.
 - Merged `origin/node-wait-ms` into main. The only conflict was this log (both sides added entries; kept both). Handoffs updated: the comparison run and the YOLO evaluation are unblocked; the phone gets redeployed from main.
+- Phone redeployed from main: its `/root/edgeai/node/server.py` has the same SHA-256 as main's (2c6edcf6…).
 
 ### Suryansh: charts for the policy comparison
 - `evaluation/compare_charts.py`, drawn by `scripts/run_eval.py` at the end of every run (into `results/<run>/charts/`), or redrawn with `scripts/plot_eval.py results/<run>`:
