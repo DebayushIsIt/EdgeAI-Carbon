@@ -20,7 +20,7 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 ## 2026-11-20
 
 ### Debayush: comments and docstrings removed from all code files (branch `strip-comments`)
-- Every `#` comment and docstring removed from all 46 `.py` files (scheduler, node, evaluation, dashboard, scripts, tests), plus the SQL `--` comments in `decision_log.py`'s schema. Every `#` comment removed from the shell scripts, `Dockerfile` and `docker-compose.yml` (shebang lines kept). Functions whose body was only a docstring now hold `pass`.
+- Every `#` comment and docstring removed from every `.py` file (46 of the 48 had some) (scheduler, node, evaluation, dashboard, scripts, tests), plus the SQL `--` comments in `decision_log.py`'s schema. Every `#` comment removed from the shell scripts, `Dockerfile` and `docker-compose.yml` (shebang lines kept). Functions whose body was only a docstring now hold `pass`.
 - Not touched: `config.toml` (its comments carry units and the ⚑ estimate markers), `docs/`, `README.md`, `.env.example`, requirements files. The test fixture's sample `datetime` string is test data, kept.
 - No behaviour change: 82 tests pass; all shell scripts pass `bash -n`.
 - `docs/demo_startup.md` Part D: file:line references updated to the new line numbers (`decision.py:1` docstring is gone, so that row now points at `evaluate` / `choose`; `policies.py` at the policy list and `select`).
