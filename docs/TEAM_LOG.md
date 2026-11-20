@@ -14,9 +14,14 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - **Both:** don't change the running nodes (re-tune, rebuild, recreate, heavy jobs on the Docker laptop) while an evaluation run is in progress. Suryansh announces each run in this list with its start time before starting; Debayush logs node changes here before making them.
 - **Suryansh:** YOLO evaluation, edge2 included again (at 0.10 CPU: yolov8n_320 154 ms, yolov8n_640 594 ms vs the phone's 79 / 146).
 - **Debayush:** run `python scripts/check_carbon.py` once with your own key in `.env` (all four zones should print live values), and note the result here.
+- **Debayush:** check section 3 of `docs/demo_startup.md` (your laptop's part of the demo bring-up) and fix what doesn't match your setup.
 - **Debayush (nit):** `make_provider()`'s docstring says "Provider for the running scheduler", but the scheduler must not use it (it fetches inline); the project notes already say scripts only. Reword the docstring.
 
 ## 2026-11-20
+
+### Suryansh: demo day startup procedure — docs/demo_startup.md
+- New `docs/demo_startup.md`: the whole bring-up by hand, in order (day-before checklist, network, phone, Docker nodes, `find_phone.py` / `find_nodes.py`, phone node server, carbon check, scheduler, warm-up + `/reset`, dashboard), what each step should print, what to show in the demo, a troubleshooting table and shutdown. The warm-up and check commands were tested against the live scheduler.
+- **Debayush:** read section 3 (your laptop) and the "find_nodes finds no Docker nodes" row, and fix anything that doesn't match your setup (Docker Desktop, firewall, `./models`). Section 0 asks you to `docker compose build` the day before on good internet.
 
 ### Suryansh: dashboard demo panel takes your own image (commit 6212902, logged late)
 - `dashboard/app.py`: the demo panel has an optional image upload (JPEG/PNG) with a preview; without one it sends the built-in test image as before. The result box now says which image was sent and what the model saw (label counts across the burst, best confidence).
