@@ -14,10 +14,16 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - **Both:** don't change the running nodes (re-tune, rebuild, recreate, heavy jobs on the Docker laptop) while an evaluation run is in progress. Suryansh announces each run in this list with its start time before starting; Debayush logs node changes here before making them.
 - **Suryansh:** YOLO evaluation, edge2 included again (at 0.10 CPU: yolov8n_320 154 ms, yolov8n_640 594 ms vs the phone's 79 / 146).
 - **Debayush:** run `python scripts/check_carbon.py` once with your own key in `.env` (all four zones should print live values), and note the result here.
-- **Debayush:** check section 3 of `docs/demo_startup.md` (your laptop's part of the demo bring-up) and fix what doesn't match your setup.
+- **Debayush:** rehearse your live parts of `docs/demo_startup.md` (B2 start the Docker nodes, C5 stop/start mumbai for the failover demo) and fix anything in A1/A2/B2 that doesn't match your laptop.
 - **Debayush (nit):** `make_provider()`'s docstring says "Provider for the running scheduler", but the scheduler must not use it (it fetches inline); the project notes already say scripts only. Reword the docstring.
 
 ## 2026-11-20
+
+### Suryansh: judge-day runbook, README, decision viewer
+- `docs/demo_startup.md` rewritten as the full runbook for starting everything live in front of the judges: prep before they arrive (screen layout, code visibility), the live start from nothing with what to say at each step, demo scenarios (normal request, policy comparison, tight deadline, burst spill-over, node failure, own image, carbon API fallback), a code tour with file:line, the results table, quick facts for questions, troubleshooting, shutdown. The scheduler commands and snippets were tested against the live scheduler (phone only).
+- `README.md` (new): GitHub landing page: what it does, result table and trade-off chart, nodes, decision rule, code map, how to run.
+- `scripts/show_decision.py` (new): prints one request from the decision log with every candidate node (grid, tier, queue, predicted ms, compute/network/total µg, feasible) and the measured latency split. Read-only.
+- **Debayush:** you have live parts in the runbook: B2 (`docker compose up -d` + health checks, ~20 s), C5 (`docker stop edgeai-mumbai` / `docker start edgeai-mumbai` to show failover). Rehearse them, and check section A1/A2 for your laptop. This replaces the earlier handoff about section 3.
 
 ### Suryansh: demo day startup procedure — docs/demo_startup.md
 - New `docs/demo_startup.md`: the whole bring-up by hand, in order (day-before checklist, network, phone, Docker nodes, `find_phone.py` / `find_nodes.py`, phone node server, carbon check, scheduler, warm-up + `/reset`, dashboard), what each step should print, what to show in the demo, a troubleshooting table and shutdown. The warm-up and check commands were tested against the live scheduler.
