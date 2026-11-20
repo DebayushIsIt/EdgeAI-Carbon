@@ -19,6 +19,10 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 
 ## 2026-11-20
 
+### Suryansh: the GitHub repo stays private
+- Decided: the repo is not made public for the judges. They see the code on screen (VS Code, runbook Part D) and on GitHub signed in as Suryansh; a judge who wants access later is added as a collaborator. `docs/demo_startup.md` A1/A4 updated.
+- Debayush: don't change the repo's visibility.
+
 ### Suryansh: judge-day runbook, README, decision viewer
 - `docs/demo_startup.md` rewritten as the full runbook for starting everything live in front of the judges: prep before they arrive (screen layout, code visibility), the live start from nothing with what to say at each step, demo scenarios (normal request, policy comparison, tight deadline, burst spill-over, node failure, own image, carbon API fallback), a code tour with file:line, the results table, quick facts for questions, troubleshooting, shutdown. The scheduler commands and snippets were tested against the live scheduler (phone only).
 - `README.md` (new): GitHub landing page: what it does, result table and trade-off chart, nodes, decision rule, code map, how to run.
