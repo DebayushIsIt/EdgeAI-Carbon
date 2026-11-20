@@ -17,7 +17,7 @@ from scheduler.policies import POLICIES
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description='Run the policy comparison against a running scheduler, then summarize.')
     ap.add_argument("--scheduler", default="http://127.0.0.1:8080")
     ap.add_argument("--profile", default="bursty", choices=sorted(PROFILES))
     ap.add_argument("--policies", default=",".join(POLICIES))

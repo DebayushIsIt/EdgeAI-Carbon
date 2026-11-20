@@ -10,5 +10,5 @@ from evaluation.analyze import analyze, to_markdown
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        sys.exit(__doc__)
+        sys.exit('usage: python scripts/analyze_eval.py results/<run>')
     print(to_markdown(analyze(Path(sys.argv[1]))))

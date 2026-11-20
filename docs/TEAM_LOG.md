@@ -23,6 +23,7 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - Every `#` comment and docstring removed from every `.py` file (46 of the 48 had some) (scheduler, node, evaluation, dashboard, scripts, tests), plus the SQL `--` comments in `decision_log.py`'s schema. Every `#` comment removed from the shell scripts, `Dockerfile` and `docker-compose.yml` (shebang lines kept). Functions whose body was only a docstring now hold `pass`.
 - Not touched: `config.toml` (its comments carry units and the ⚑ estimate markers), `docs/`, `README.md`, `.env.example`, requirements files. The test fixture's sample `datetime` string is test data, kept.
 - No behaviour change: 82 tests pass; all shell scripts pass `bash -n`.
+- Seven scripts built their `--help` / usage text from the module docstring (`__doc__`), which is now gone and crashed them (`find_nodes.py`, `find_phone.py`, `run_eval.py`, `sensitivity.py`, `show_decision.py`, `analyze_eval.py`, `plot_eval.py`). They now carry the text as a plain string; `--help` checked on all of them.
 - `docs/demo_startup.md` Part D: file:line references updated to the new line numbers (`decision.py:1` docstring is gone, so that row now points at `evaluate` / `choose`; `policies.py` at the policy list and `select`).
 - The `make_provider()` docstring nit handoff is gone with the docstring.
 

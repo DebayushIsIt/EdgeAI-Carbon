@@ -69,7 +69,7 @@ def update_env(value: str) -> None:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description='Find the laptop running the Docker nodes (edge2 + clouds) and set NODES_HOST in .env.')
     ap.add_argument("--dry-run", action="store_true", help="report only, change nothing")
     a = ap.parse_args()
 

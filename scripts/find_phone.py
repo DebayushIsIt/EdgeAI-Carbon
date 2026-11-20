@@ -98,7 +98,7 @@ def update_env(new_ip: str) -> None:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description='Find the edge phone on the current network and point `ssh phone` at it.')
     ap.add_argument("--dry-run", action="store_true", help="report only, change nothing")
     ap.add_argument("--scan", action="store_true", help="always scan, even if the current IP works")
     args = ap.parse_args()

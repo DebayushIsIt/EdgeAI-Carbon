@@ -222,7 +222,7 @@ AXIS_LINE = P.AXIS
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description='Sensitivity sweeps and charts from config.toml (no devices needed).')
     ap.add_argument("--grid", default="", help="zone=g/kWh,... (default: static defaults in config.toml)")
     ap.add_argument("--tag", default="")
     ap.add_argument("--out", type=Path, default=None)

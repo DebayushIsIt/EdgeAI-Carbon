@@ -13,7 +13,7 @@ from scheduler.config import load_settings
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description="Print one scheduling decision from the decision log: the request and every candidate node.")
     ap.add_argument("request_id", nargs="?", type=int, help="default: the latest request")
     ap.add_argument("--db", help="default: db_path from config.toml")
     a = ap.parse_args()
