@@ -1,11 +1,3 @@
-"""Print one scheduling decision from the decision log: the request and EVERY candidate node
-the scheduler weighed (predicted latency, carbon split, feasibility, grid value and tier).
-
-    python scripts/show_decision.py          # the latest request
-    python scripts/show_decision.py 433      # request id 433
-    python scripts/show_decision.py --db data/scheduler.db
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -17,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from scheduler.config import load_settings  # noqa: E402
+from scheduler.config import load_settings
 
 
 def main() -> None:

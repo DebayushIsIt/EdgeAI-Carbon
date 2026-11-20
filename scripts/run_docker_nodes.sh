@@ -1,8 +1,4 @@
 #!/bin/bash
-# One-shot run on the laptop (Git Bash): build and start the emulated nodes,
-# tune edge2 against the phone, then benchmark all four nodes.
-# Output goes to the terminal and to run_docker_nodes.log (git-ignored).
-#   bash scripts/run_docker_nodes.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 exec > >(tee run_docker_nodes.log) 2>&1

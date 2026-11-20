@@ -1,25 +1,3 @@
-"""Measure the phone's marginal energy per inference from its battery readings.
-
-    python scripts/measure_power.py --model mobilenetv2 --phase 60 --cycles 2
-
-Requirements: phone UNPLUGGED (battery current is only meaningful while discharging),
-Termux:API app installed, node server running (scripts/phone_node.sh start).
-Keep the screen state constant for the whole run (best: screen off).
-
-Method
-  idle | load | idle | load | idle        (phases of --phase seconds)
-  - One ssh stream runs termux-battery-status in a loop on the phone: P = V * I.
-  - During a load phase the laptop sends requests back to back (queue never empty
-    for long), counting inferences and summing the server-reported service_ms.
-  - The first --settle seconds of each phase are dropped (the fuel gauge averages).
-  - Each load phase is compared with the mean of the idle phases on both sides,
-    so slow drift (temperature, screen, battery level) cancels.
-  E_per_inference = (P_load - P_idle) * phase_time / inferences          [J]
-  This is the real marginal cost of serving a request (decode, inference, HTTP, Wi-Fi rx).
-  For config.toml: p_active_w = p_idle_w + E_per_inference / service_s, so that
-  (p_active - p_idle) * service_ms reproduces the measured energy.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -49,7 +27,6 @@ def phone_host() -> str:
 
 
 class BatterySampler:
-    """Streams (laptop_time, watts, raw) from the phone over a single ssh session."""
 
     def __init__(self) -> None:
         self.samples: list[tuple[float, float, dict]] = []
@@ -68,7 +45,7 @@ class BatterySampler:
                 continue
             if r.get("plugged") != "UNPLUGGED":
                 print("!! phone is plugged in: readings are not valid")
-            watts = (r["voltage"] / 1000) * abs(r["current"]) / 1e6   # mV * µA
+            watts = (r["voltage"] / 1000) * abs(r["current"]) / 1e6
             self.samples.append((time.time(), watts, r))
 
     def between(self, t0: float, t1: float) -> list[float]:
@@ -147,7 +124,6 @@ def main() -> None:
                         "service_ms_p50": svc,
                         "p_active_w_equiv": idle + e_inf / (svc / 1000)})
 
-    # A cycle whose throughput collapsed (hotspot stall) measures the radio, not inference.
     best_n = max(r["n"] for r in results)
     for r in results:
         r["valid"] = r["n"] >= 0.5 * best_n

@@ -1,5 +1,3 @@
-"""wait_ms (PR #2): time a request queued at the node is not learned as network time."""
-
 import asyncio
 import sqlite3
 import time
@@ -21,7 +19,6 @@ def node_state():
 
 
 def slow_node(total_s, reply):
-    """A node whose reply takes `total_s` seconds end to end."""
     def handler(request: httpx.Request) -> httpx.Response:
         time.sleep(total_s)
         return httpx.Response(200, json={"label": "x", "score": 1.0, "infer_ms": 40, **reply})
@@ -33,14 +30,12 @@ def infer(dispatcher):
 
 
 def test_wait_is_subtracted_from_network_time():
-    # 300 ms end to end = 200 ms waiting for the lock + 50 ms service + ~50 ms network
     r = infer(slow_node(0.30, {"service_ms": 50.0, "wait_ms": 200.0}))
     assert r["wait_ms"] == 200.0
-    assert 20 <= r["net_ms"] <= 150, r["net_ms"]          # not ~250
+    assert 20 <= r["net_ms"] <= 150, r["net_ms"]
 
 
 def test_missing_wait_ms_counts_as_zero():
-    # older nodes (before PR #2) don't report it: same behaviour as before
     r = infer(slow_node(0.30, {"service_ms": 50.0}))
     assert "wait_ms" not in r
     assert 220 <= r["net_ms"] <= 400, r["net_ms"]
@@ -62,16 +57,14 @@ def test_old_database_gets_wait_ms_column(tmp_path):
     con.execute("INSERT INTO requests (ts, model, latency_limit_ms, status) VALUES (1, 'm', 1000, 'ok')")
     con.commit()
     con.close()
-    log = DecisionLog(db)                                  # must not fail on the old schema
+    log = DecisionLog(db)
     cols = {r[1] for r in log.db.execute("PRAGMA table_info(requests)")}
     assert "wait_ms" in cols
-    assert log.db.execute("SELECT count(*) FROM requests").fetchone()[0] == 1   # data kept
+    assert log.db.execute("SELECT count(*) FROM requests").fetchone()[0] == 1
     log.close()
 
 
 def test_dispatcher_drops_idle_connections_before_the_nodes_do():
-    # uvicorn (node/server.py) closes idle keep-alive connections after 5 s; reusing one
-    # at that moment fails with ReadError and would mark a healthy node down
     import inspect
     import uvicorn.config
     from scheduler.dispatcher import KEEPALIVE_EXPIRY_S

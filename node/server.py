@@ -1,19 +1,3 @@
-"""Inference node server. Runs on the phone (Edge 1) and, later, in the Docker nodes.
-
-    MODELS_DIR=~/models NODE_NAME=edge1 THREADS=4 \
-        python -m uvicorn node.server:app --host 0.0.0.0 --port 8000
-
-POST /infer?model=mobilenetv2     body = raw JPEG/PNG bytes
-  -> {label, score, service_ms, infer_ms, wait_ms, model, runtime, precision, threads, node}
-     service_ms = decode + preprocess + inference + postprocess (what the scheduler's
-     EWMA tracks); infer_ms = the model call alone; wait_ms = time from receiving the
-     body to getting the lock (queueing behind other requests).
-GET  /health -> {node, models: {...}, busy}
-
-One inference runs at a time (a lock), so the node behaves as the single-server
-queue the scheduler's latency model assumes.
-"""
-
 from __future__ import annotations
 
 import os
@@ -46,7 +30,7 @@ class MobileNetV2:
     def __init__(self, path: Path, labels: Path | None) -> None:
         import onnxruntime as ort
         opts = ort.SessionOptions()
-        opts.intra_op_num_threads = THREADS        # explicit: avoids the affinity errors in proot
+        opts.intra_op_num_threads = THREADS
         opts.inter_op_num_threads = 1
         self.sess = ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"])
         self.input = self.sess.get_inputs()[0].name
@@ -58,7 +42,7 @@ class MobileNetV2:
         img = cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_LINEAR)
         h, w = img.shape[:2]
         y, x = (h - 224) // 2, (w - 224) // 2
-        img = img[y:y + 224, x:x + 224, ::-1].astype(np.float32) / 255.0   # BGR -> RGB
+        img = img[y:y + 224, x:x + 224, ::-1].astype(np.float32) / 255.0
         img = (img - IMAGENET_MEAN) / IMAGENET_STD
         return np.ascontiguousarray(img.transpose(2, 0, 1)[None])
 
@@ -103,7 +87,7 @@ class YoloNcnn:
         h, w = img.shape[:2]
         s = self.size / max(h, w)
         img = cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_LINEAR)
-        canvas = np.full((self.size, self.size, 3), 114, np.uint8)                # letterbox
+        canvas = np.full((self.size, self.size, 3), 114, np.uint8)
         canvas[: img.shape[0], : img.shape[1]] = img
         x = canvas[:, :, ::-1].astype(np.float32) / 255.0
         return np.ascontiguousarray(x.transpose(2, 0, 1))
@@ -112,7 +96,7 @@ class YoloNcnn:
         with self.net.create_extractor() as ex:
             ex.input("in0", self._ncnn.Mat(x).clone())
             _, out = ex.extract("out0")
-        return np.array(out)                       # (4 + classes, anchors)
+        return np.array(out)
 
     def postprocess(self, out: np.ndarray) -> dict:
         scores = out[4:]
@@ -135,7 +119,7 @@ def load_models() -> tuple[dict, dict]:
     for name, load in loaders.items():
         try:
             models[name] = load()
-        except Exception as e:                      # a missing model must not kill the node
+        except Exception as e:
             errors[name] = f"{type(e).__name__}: {e}"
     return models, errors
 
@@ -162,7 +146,7 @@ async def infer(request: Request, model: str = "mobilenetv2") -> dict:
     if m is None:
         raise HTTPException(404, f"model {model!r} not loaded on {NODE_NAME}")
     body = await request.body()
-    arrival = time.perf_counter()   # after the upload: receiving the body is network time, not waiting
+    arrival = time.perf_counter()
     return await _run_in_thread(m, model, body, arrival)
 
 
@@ -188,8 +172,6 @@ def _run(m, model: str, body: bytes, arrival: float) -> dict:
         **result,
         "service_ms": (t3 - t0) * 1000,
         "infer_ms": (t2 - t1) * 1000,
-        # time between receiving the body and getting the lock (thread pool + lock wait);
-        # the scheduler subtracts it from e2e so queueing is not learned as network time
         "wait_ms": (lock_acquired - arrival) * 1000,
         "model": model,
         "runtime": m.runtime,

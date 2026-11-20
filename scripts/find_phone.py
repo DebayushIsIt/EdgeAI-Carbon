@@ -1,23 +1,3 @@
-"""Find the edge phone on the current network and point `ssh phone` at it.
-
-The phone's IP changes whenever the hotspot hands out a new address (Android
-hotspots cannot reserve IPs). Run this after connecting:
-
-    python scripts/find_phone.py            # find + update ~/.ssh/config and .env
-    python scripts/find_phone.py --dry-run  # only report what it found
-    python scripts/find_phone.py --scan     # skip the "current IP still works" check
-
-How it finds the phone:
-1. Try the HostName already in ~/.ssh/config. If key login works, nothing to do.
-2. Otherwise scan the laptop's /24 for anything listening on the Termux sshd port.
-3. Verify each candidate with key-only SSH and strict host-key checking. The
-   `HostKeyAlias phone` entry means only the real phone's host key is accepted,
-   so another device with port 8022 open can never be picked by mistake.
-
-Then it rewrites `HostName` in the `Host phone` block (backup kept as
-config.bak) and sets PHONE_HOST in the repo's .env for the scheduler.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -39,14 +19,12 @@ SSH_TIMEOUT_S = 6
 
 
 def local_ipv4() -> str:
-    """IPv4 of the interface that holds the default route (no packet is sent)."""
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
         s.connect(("8.8.8.8", 80))
         return s.getsockname()[0]
 
 
 def read_phone_block() -> tuple[str | None, int]:
-    """Return (HostName, Port) of the `Host phone` block in ~/.ssh/config."""
     hostname, port, in_block = None, 22, False
     for line in SSH_CONFIG.read_text(encoding="utf-8").splitlines():
         parts = line.strip().split(None, 1)
@@ -63,7 +41,6 @@ def read_phone_block() -> tuple[str | None, int]:
 
 
 def ssh_ok(ip: str) -> bool:
-    """Key-only login to `ip` using the phone's alias, so its host key must match."""
     cmd = [
         "ssh", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
         "-o", f"ConnectTimeout={SSH_TIMEOUT_S}", "-o", f"HostName={ip}",
@@ -92,7 +69,6 @@ def scan(subnet: ipaddress.IPv4Network, port: int, skip: set[str]) -> list[str]:
 
 
 def update_ssh_config(new_ip: str) -> None:
-    # newline="" keeps the file's own line endings (LF or CRLF) untouched.
     with SSH_CONFIG.open(encoding="utf-8", newline="") as f:
         text = f.read()
     eol = "\r\n" if "\r\n" in text else "\n"

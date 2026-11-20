@@ -1,12 +1,3 @@
-"""Sensitivity sweeps and charts from config.toml (no devices needed).
-
-    python scripts/sensitivity.py                       # static grid defaults from config.toml
-    python scripts/sensitivity.py --grid IN-SO=565,IN-WE=670,US-MIDA-PJM=382,SE-SE3=48
-
-Writes results/sensitivity_<date>[_<tag>]/: summary.md (tables, the chart's table view),
-summary.json, and 5 PNG charts. Commit the directory.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -19,9 +10,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from evaluation import plotstyle as P  # noqa: E402
-from evaluation import sensitivity as S  # noqa: E402
-from scheduler.config import load_settings  # noqa: E402
+from evaluation import plotstyle as P
+from evaluation import sensitivity as S
+from scheduler.config import load_settings
 
 plt = P.plt
 
@@ -95,7 +86,7 @@ def chart_limit(r, out: Path):
     for ax, key, name in ((axes[0], "idle", "Edges idle"), (axes[1], "busy", f"Edges busy ({r['busy_work_ms']/1000:.0f} s of queued work)")):
         xs = [row["limit_ms"] for row in rows]
         infeasible = [x for x, row in zip(xs, rows) if not row[f"{key}_feasible"]]
-        if infeasible:                                   # one band: from the axis to the threshold
+        if infeasible:
             first_ok = min((x for x, row in zip(xs, rows) if row[f"{key}_feasible"]), default=xs[-1])
             ax.axvspan(40, (max(infeasible) * first_ok) ** 0.5, color=P.BAND, linewidth=0, zorder=0)
         ax.plot(xs, [row[f"{key}_ug"] for row in rows], color=P.AXIS, linewidth=1, zorder=1, drawstyle="steps-mid")
@@ -166,7 +157,7 @@ def chart_idle(r, out: Path):
         P.end_label(ax, xs[-1], ys[-1], f"vs {P.NODE_LABEL[node]}  {ys[-1]:.1f}/s")
         m = r["break_even_at_measured_idle"][key]
         P.marker(ax, r["measured_idle_w"], m, P.NODE_COLOR[node])
-        if node == "stockholm":   # upper line: label above-left; lower line: below-right
+        if node == "stockholm":
             P.end_label(ax, r["measured_idle_w"], m, f"{m:.1f} req/s", dx=-8, dy=10, ha="right")
         else:
             P.end_label(ax, r["measured_idle_w"], m, f"{m:.1f} req/s", dx=8, dy=-10, ha="left")

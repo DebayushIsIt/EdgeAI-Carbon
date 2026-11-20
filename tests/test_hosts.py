@@ -1,6 +1,3 @@
-"""Node addresses: host_env (PHONE_HOST / NODES_HOST) with a `host` fallback, and
-scripts/find_nodes.py's identity check and .env update. No network needed."""
-
 import importlib.util
 from pathlib import Path
 
@@ -54,7 +51,7 @@ def test_host_env_wins_when_set(cfg, monkeypatch):
 
 def test_falls_back_to_host_when_env_unset(cfg, monkeypatch):
     monkeypatch.delenv("NODES_HOST", raising=False)
-    monkeypatch.setattr("scheduler.config._load_dotenv", lambda: None)   # ignore the real .env
+    monkeypatch.setattr("scheduler.config._load_dotenv", lambda: None)
     assert load_settings(cfg).nodes["cloud"].host == "127.0.0.1"
 
 
@@ -67,7 +64,7 @@ def _find_nodes():
 
 def test_find_nodes_verifies_by_node_name(monkeypatch):
     fn = _find_nodes()
-    replies = {8101: "mumbai", 8102: "something_else", 8103: None}   # wrong name / no answer
+    replies = {8101: "mumbai", 8102: "something_else", 8103: None}
     monkeypatch.setattr(fn, "health_node", lambda ip, port: replies.get(port))
     assert fn.verify("10.0.0.5", {"mumbai": 8101, "us_east_1": 8102, "stockholm": 8103}) == \
         {"mumbai": True, "us_east_1": False, "stockholm": False}
@@ -79,7 +76,7 @@ def test_find_nodes_updates_env_without_touching_other_keys(tmp_path, monkeypatc
     env.write_text("PHONE_HOST=172.17.2.79\nNODES_HOST=10.0.0.9\nELECTRICITY_MAPS_API_KEY=x\n")
     monkeypatch.setattr(fn, "ENV_FILE", env)
     fn.update_env("172.17.2.4")
-    fn.update_env("172.17.2.4")                     # idempotent
+    fn.update_env("172.17.2.4")
     lines = env.read_text().splitlines()
     assert lines.count("NODES_HOST=172.17.2.4") == 1 and "NODES_HOST=10.0.0.9" not in lines
     assert "PHONE_HOST=172.17.2.79" in lines and "ELECTRICITY_MAPS_API_KEY=x" in lines

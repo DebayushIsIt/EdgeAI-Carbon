@@ -1,13 +1,3 @@
-"""Decision function (guide section 2.2): epsilon-constraint on latency, minimise carbon.
-
-for each healthy node that runs the model:
-    L = rtt + (queue + 1) * svc
-    G = per-task carbon (carbon.estimate)
-feasible = L <= headroom * limit
-feasible -> min G (tie -> lower L), keep the previous node if within `hysteresis` of the best
-none feasible -> min L (fallback; the miss is logged)
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -20,7 +10,7 @@ from .latency import NodeState
 
 
 class NoHealthyNodeError(RuntimeError):
-    """No healthy node can run this model. Raised so a task is never silently lost."""
+    pass
 
 
 @dataclass(frozen=True)
@@ -39,9 +29,9 @@ class Candidate:
 @dataclass(frozen=True)
 class Decision:
     chosen: str
-    reason: str                    # "min_carbon" | "hysteresis" | "fallback_fastest"
+    reason: str
     latency_limit_ms: float
-    candidates: tuple[Candidate, ...]   # ALL evaluated nodes, for the SQLite log
+    candidates: tuple[Candidate, ...]
 
     @property
     def chosen_candidate(self) -> Candidate:

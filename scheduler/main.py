@@ -1,22 +1,3 @@
-"""Scheduler API.
-
-    uvicorn scheduler.main:app --port 8080
-
-POST /schedule?model=mobilenetv2&latency_limit_ms=1000[&policy=carbon_aware]   body = raw image bytes
-     -> {request_id, node, reason, attempts, label, score, latency_ms, service_ms,
-         met_limit, predicted_latency_ms, gco2_ug, ci_tier, runtime, precision}
-     400 bad input, 503 no healthy node (the request is still logged)
-GET  /nodes    live state of every node (healthy, queue, rtt, EWMA service times)
-GET  /carbon   grid intensity per zone as used for decisions (tier, age, last failure)
-GET  /policies routing policies (scheduler/policies.py)
-POST /reset    evaluation only: back to config baselines, forget hysteresis/round-robin
-GET  /healthz  liveness of the scheduler itself
-
-Carbon data: the module-level `app` uses live Electricity Maps when
-ELECTRICITY_MAPS_API_KEY is set (in .env), else the static defaults in config.toml.
-`create_app()` itself defaults to offline, so tests never touch the network.
-"""
-
 from __future__ import annotations
 
 import logging
@@ -37,8 +18,6 @@ log = logging.getLogger("uvicorn.error")
 
 
 def fetcher_from_env() -> Fetcher:
-    """Live Electricity Maps if ELECTRICITY_MAPS_API_KEY is set (.env is read first),
-    otherwise offline_fetcher, so every zone uses its static default."""
     _load_dotenv()
     key = os.environ.get(EM_KEY_ENV, "").strip()
     if key:
@@ -83,15 +62,11 @@ def create_app(
 
     @app.get("/carbon")
     def carbon() -> dict:
-        """Grid intensity per zone as the scheduler sees it right now: value, tier
-        (cache / stale / default), age, and how long ago the last fetch failed."""
         eng = holder["engine"]
         return {"zones": eng.ci.status(eng.zones), "fetch_calls": eng.ci.fetch_calls}
 
     @app.post("/reset")
     def reset() -> dict:
-        """Evaluation only: forget learned estimates and policy memory (back to the
-        config.toml baselines) so every policy run starts from the same state."""
         try:
             holder["engine"].reset()
         except ScheduleError as e:

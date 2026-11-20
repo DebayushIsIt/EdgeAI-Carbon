@@ -1,10 +1,3 @@
-"""Seeded request workloads (guide 2.6 step 3): Poisson arrivals with a base rate plus
-burst windows, each request with a latency limit and a model drawn from fixed shares.
-
-The same (profile, seed) always gives the same request list, so every policy is
-evaluated on identical traffic.
-"""
-
 from __future__ import annotations
 
 import random
@@ -15,7 +8,7 @@ from dataclasses import asdict, dataclass, field
 class Burst:
     start_s: float
     duration_s: float
-    rate_per_s: float            # added on top of the base rate while active
+    rate_per_s: float
 
 
 @dataclass(frozen=True)
@@ -47,13 +40,11 @@ class Profile:
 
 @dataclass(frozen=True)
 class Request:
-    t_s: float                   # send time, seconds from the start of the run
+    t_s: float
     model: str
     limit_ms: float
 
 
-# Presets. Rates are small on purpose: one phone hotspot carries every upload
-# (113 KB each). "bursty" is the main evaluation profile.
 PROFILES = {
     "smoke": Profile("smoke", duration_s=20, base_rate_per_s=0.5,
                      bursts=(Burst(10, 3, 4.0),)),
@@ -71,8 +62,6 @@ def _draw(rng: random.Random, shares: dict):
 
 
 def generate(profile: Profile, seed: int) -> list[Request]:
-    """Non-homogeneous Poisson arrivals by thinning: candidate events at the maximum
-    rate, each kept with probability rate(t) / max_rate."""
     rng = random.Random(seed)
     lam_max = profile.max_rate()
     if lam_max <= 0:

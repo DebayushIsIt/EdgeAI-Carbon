@@ -1,12 +1,3 @@
-"""Send tasks to nodes. One interface, `dispatch`/`infer`, whatever the transport.
-
-Errors are split by what they mean for routing:
-  NodeDown      network error, timeout or 5xx -> mark the node unhealthy, try another node
-  NodeRejected  the node refused this task (e.g. model not loaded, 404) -> try another node,
-                but the node stays healthy
-  BadRequest    the node says the input is bad (400) -> no retry, the client gets a 400
-"""
-
 from __future__ import annotations
 
 import time
@@ -17,7 +8,7 @@ import httpx
 from .latency import NodeState
 
 
-KEEPALIVE_EXPIRY_S = 3.0      # must stay below the nodes' keep-alive timeout (uvicorn: 5 s)
+KEEPALIVE_EXPIRY_S = 3.0
 
 
 class DispatchError(Exception):
@@ -39,27 +30,22 @@ class BadRequest(DispatchError):
 class Dispatcher(ABC):
     @abstractmethod
     async def infer(self, state: NodeState, model: str, image: bytes) -> dict:
-        """Run one inference. Returns the node's reply plus e2e_ms and net_ms."""
+        pass
 
     @abstractmethod
     async def health(self, state: NodeState) -> bool:
-        """True if the node is up and answering."""
+        pass
 
     async def aclose(self) -> None:
         pass
 
 
 class HttpDispatcher(Dispatcher):
-    """Talks to node/server.py: POST /infer?model=... (raw image), GET /health."""
 
     def __init__(self, request_timeout_s: float = 30, health_timeout_s: float = 2,
                  transport: httpx.AsyncBaseTransport | None = None) -> None:
         self.request_timeout_s = request_timeout_s
         self.health_timeout_s = health_timeout_s
-        # Drop idle connections before the nodes do: uvicorn closes idle keep-alive
-        # connections after 5 s, and httpx's default expiry is also 5 s, so a request
-        # sent at that instant can hit a closing socket (ReadError) and the node would
-        # be wrongly marked down. 3 s stays clear of that race.
         self.client = httpx.AsyncClient(
             transport=transport, limits=httpx.Limits(keepalive_expiry=KEEPALIVE_EXPIRY_S))
 
@@ -89,11 +75,7 @@ class HttpDispatcher(Dispatcher):
         if r.status_code >= 500:
             raise NodeDown(f"{state.spec.name}: HTTP {r.status_code}")
         data = r.json()
-        # wait_ms: time the request queued at the node for its lock (reported by
-        # node/server.py since PR #2; older nodes don't send it -> 0). Without
-        # subtracting it, queueing is learned as network time and then counted again
-        # by the latency model's queue term.
-        wait_ms = float(data.get("wait_ms") or 0.0)     # data["wait_ms"] left as reported (or absent)
+        wait_ms = float(data.get("wait_ms") or 0.0)
         data["e2e_ms"] = e2e_ms
         data["net_ms"] = max(0.0, e2e_ms - float(data["service_ms"]) - wait_ms)
         return data

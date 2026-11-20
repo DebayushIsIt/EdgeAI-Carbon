@@ -1,5 +1,3 @@
-"""Load config.toml into typed objects. All model parameters come from there."""
-
 from __future__ import annotations
 
 import os
@@ -12,7 +10,6 @@ DEFAULT_CONFIG = Path(__file__).resolve().parent.parent / "config.toml"
 
 @dataclass(frozen=True)
 class ModelProfile:
-    """How one node runs one model. Recorded with every service-time value."""
     service_ms: float
     runtime: str
     precision: str
@@ -22,14 +19,14 @@ class ModelProfile:
 @dataclass(frozen=True)
 class NodeSpec:
     name: str
-    kind: str                       # "edge" | "cloud"
-    zone: str                       # Electricity Maps zone key
-    rtt_ms: float                   # initial RTT incl. upload; refined live by NodeState
+    kind: str
+    zone: str
+    rtt_ms: float
     p_idle_w: float
     p_active_w: float
-    k: float                        # PUE (cloud) or wall-plug factor (phone)
+    k: float
     models: dict[str, ModelProfile]
-    network_kwh_per_gb: float | None = None   # None -> use the WAN value
+    network_kwh_per_gb: float | None = None
     transport: str = "http"
     host: str | None = None
     port: int | None = None
@@ -44,16 +41,16 @@ class Settings:
     wan_kwh_per_gb: float
     cache_ttl_s: float
     default_ci: dict[str, float]
-    request_kb: dict[str, float]    # per model
+    request_kb: dict[str, float]
     nodes: dict[str, NodeSpec] = field(default_factory=dict)
     health_interval_s: float = 3.0
     health_timeout_s: float = 2.0
     request_timeout_s: float = 30.0
     db_path: Path = DEFAULT_CONFIG.parent / "data" / "scheduler.db"
-    carbon_retry_after_s: float = 60.0      # after a failed fetch, wait this long before retrying a zone
-    carbon_refresh_check_s: float = 10.0    # how often the background task looks for due zones
-    estimate_half_life_s: float = 20.0      # stale RTT/service estimates relax to baseline with this half-life
-    estimate_grace_s: float = 5.0           # ...after this long without a reply from the node
+    carbon_retry_after_s: float = 60.0
+    carbon_refresh_check_s: float = 10.0
+    estimate_half_life_s: float = 20.0
+    estimate_grace_s: float = 5.0
 
     def network_kwh_per_gb(self, node: NodeSpec) -> float:
         return self.wan_kwh_per_gb if node.network_kwh_per_gb is None else node.network_kwh_per_gb
@@ -74,7 +71,6 @@ def load_settings(path: Path | str = DEFAULT_CONFIG) -> Settings:
 
     nodes: dict[str, NodeSpec] = {}
     for name, n in raw["nodes"].items():
-        # host_env (e.g. PHONE_HOST, NODES_HOST from .env) wins; `host` is the fallback
         host = (os.environ.get(n["host_env"]) if "host_env" in n else None) or n.get("host")
         nodes[name] = NodeSpec(
             name=name,

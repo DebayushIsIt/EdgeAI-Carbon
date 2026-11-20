@@ -15,9 +15,16 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - **Suryansh:** YOLO evaluation, edge2 included again (at 0.10 CPU: yolov8n_320 154 ms, yolov8n_640 594 ms vs the phone's 79 / 146).
 - **Debayush:** run `python scripts/check_carbon.py` once with your own key in `.env` (all four zones should print live values), and note the result here.
 - **Debayush:** rehearse your live parts of `docs/demo_startup.md` (B2 start the Docker nodes, C5 stop/start mumbai for the failover demo) and fix anything in A1/A2/B2 that doesn't match your laptop.
-- **Debayush (nit):** `make_provider()`'s docstring says "Provider for the running scheduler", but the scheduler must not use it (it fetches inline); the project notes already say scripts only. Reword the docstring.
+- **Suryansh:** review the `strip-comments` PR (all comments and docstrings removed from code files, runbook Part D line numbers updated). Merge it before the demo only if you're happy with the code tour without docstrings.
 
 ## 2026-11-20
+
+### Debayush: comments and docstrings removed from all code files (branch `strip-comments`)
+- Every `#` comment and docstring removed from all 46 `.py` files (scheduler, node, evaluation, dashboard, scripts, tests), plus the SQL `--` comments in `decision_log.py`'s schema. Every `#` comment removed from the shell scripts, `Dockerfile` and `docker-compose.yml` (shebang lines kept). Functions whose body was only a docstring now hold `pass`.
+- Not touched: `config.toml` (its comments carry units and the ⚑ estimate markers), `docs/`, `README.md`, `.env.example`, requirements files. The test fixture's sample `datetime` string is test data, kept.
+- No behaviour change: 82 tests pass; all shell scripts pass `bash -n`.
+- `docs/demo_startup.md` Part D: file:line references updated to the new line numbers (`decision.py:1` docstring is gone, so that row now points at `evaluate` / `choose`; `policies.py` at the policy list and `select`).
+- The `make_provider()` docstring nit handoff is gone with the docstring.
 
 ### Suryansh: the GitHub repo stays private
 - Decided: the repo is not made public for the judges. They see the code on screen (VS Code, runbook Part D) and on GitHub signed in as Suryansh; a judge who wants access later is added as a collaborator. `docs/demo_startup.md` A1/A4 updated.

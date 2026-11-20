@@ -1,9 +1,5 @@
-# One image for every emulated node (edge2 and the three cloud regions).
-# Runs node/server.py unchanged; docker-compose.yml sets each node's name,
-# threads, CPU limit and network delay.
 FROM python:3.13-slim
 
-# iproute2: `tc` for netem delay. libgomp1: OpenMP runtime for ncnn/onnxruntime.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends iproute2 libgomp1 \
  && rm -rf /var/lib/apt/lists/*
@@ -16,7 +12,6 @@ COPY node/ node/
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 
-# Models are mounted read-only at /models (see docker-compose.yml), never baked in.
 ENV MODELS_DIR=/models \
     THREADS=2 \
     PYTHONUNBUFFERED=1

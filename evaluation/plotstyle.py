@@ -1,25 +1,13 @@
-"""Shared chart style for report figures (static PNG, light surface).
-
-Follows the dataviz method: colour follows the node (same slot in every chart),
-2 px lines, >= 8 px markers with a 2 px surface ring, solid hairline grid, text in
-ink tokens (never the series colour), direct labels plus a legend, one y-axis.
-Palette slots 1-5 validated with validate_palette.js (light): all hard checks pass;
-aqua/yellow/magenta are below 3:1 on the surface, so every chart carries direct
-labels and the numbers are also in summary.md (the table view).
-"""
-
 from __future__ import annotations
 
 import os
 
-# one BLAS thread: charts need no parallel maths, and on a laptop with little free
-# commit memory OpenBLAS can fail to allocate per-thread buffers
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
-import matplotlib  # noqa: E402
+import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
 SURFACE = "#fcfcfb"
 INK = "#0b0b0b"
@@ -27,9 +15,9 @@ INK_2 = "#52514e"
 MUTED = "#898781"
 GRID = "#e1e0d9"
 AXIS = "#c3c2b7"
-BAND = "#f0efec"          # neutral wash for annotated regions
+BAND = "#f0efec"
 
-from .palette import NODE_COLOR, NODE_LABEL  # noqa: E402,F401  (colour follows the node)
+from .palette import NODE_COLOR, NODE_LABEL
 
 
 def setup() -> None:
@@ -48,7 +36,6 @@ def setup() -> None:
 
 
 def marker(ax, x, y, color, size=8, zorder=5):
-    """>= 8 px dot with a 2 px surface ring."""
     ax.plot([x], [y], marker="o", markersize=size, color=color, markeredgecolor=SURFACE,
             markeredgewidth=2, linestyle="none", zorder=zorder)
 
@@ -59,6 +46,6 @@ def end_label(ax, x, y, text, dx=6, dy=0, ha="left", color=INK_2, **kw):
 
 
 def title(fig, main: str, sub: str) -> None:
-    h = fig.get_figheight()                     # fixed spacing in inches, whatever the height
+    h = fig.get_figheight()
     fig.text(0.01, 1 - 0.08 / h, main, ha="left", va="top", color=INK, fontsize=12.5, fontweight="bold")
     fig.text(0.01, 1 - 0.40 / h, sub, ha="left", va="top", color=INK_2, fontsize=9.5)

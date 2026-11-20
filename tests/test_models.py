@@ -1,5 +1,3 @@
-"""Formula checks against the guide's hand-worked numbers (section 4), plus estimator basics."""
-
 import pytest
 
 from scheduler.carbon import estimate

@@ -1,20 +1,3 @@
-"""Find the laptop running the Docker nodes (edge2 + clouds) and set NODES_HOST in .env.
-
-On a phone hotspot nobody can reserve IPs, so the Docker laptop's address changes like
-the phone's. Run this after everyone has joined the network (and `docker compose up -d`):
-
-    python scripts/find_nodes.py            # find + write NODES_HOST to .env
-    python scripts/find_nodes.py --dry-run  # only report
-
-How it finds them:
-1. Nodes and ports come from config.toml: every node with host_env = "NODES_HOST".
-2. Try this laptop first (127.0.0.1): single-laptop setup.
-3. Otherwise scan this laptop's /24 for anything listening on those ports.
-4. Verify each candidate by GET /health: the reply's "node" must equal the node's name
-   in config.toml (mumbai on 8101, ...). A device that just has the port open is ignored.
-The address where the most nodes verify wins; every node's status is printed.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -37,7 +20,6 @@ HEALTH_TIMEOUT_S = 4
 
 
 def docker_nodes() -> dict[str, int]:
-    """name -> port for every node whose address comes from NODES_HOST."""
     with open(CONFIG, "rb") as f:
         nodes = tomllib.load(f)["nodes"]
     return {name: int(n["port"]) for name, n in nodes.items() if n.get("host_env") == ENV_KEY}
@@ -45,7 +27,7 @@ def docker_nodes() -> dict[str, int]:
 
 def local_ipv4() -> str:
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-        s.connect(("8.8.8.8", 80))           # no packet is sent
+        s.connect(("8.8.8.8", 80))
         return s.getsockname()[0]
 
 
@@ -58,7 +40,6 @@ def port_open(ip: str, port: int) -> bool:
 
 
 def health_node(ip: str, port: int) -> str | None:
-    """The node name a /health endpoint reports, or None."""
     try:
         with urllib.request.urlopen(f"http://{ip}:{port}/health", timeout=HEALTH_TIMEOUT_S) as r:
             return json.loads(r.read()).get("node")

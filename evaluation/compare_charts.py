@@ -1,15 +1,3 @@
-"""Report charts for a policy-comparison run (results/<run>/), from analyze.summarize().
-
-    1_carbon_by_policy.png   mean actual µg CO2 per inference, ± sd over repeats
-    2_over_limit.png         share of requests over their latency limit, per limit
-    3_routing_split.png      where each policy sent its requests (node colours)
-    4_tradeoff.png           carbon vs share over limit, one dot per policy
-
-Same order of policies in every chart (lowest carbon first); ours is drawn in ink,
-baselines in a neutral grey, so the eye goes to ours without a new hue. Node colours
-come from plotstyle (the same as every other chart).
-"""
-
 from __future__ import annotations
 
 import math
@@ -30,8 +18,8 @@ POLICY_LABEL = {
     "prd_score": "PRD score",
 }
 OURS = "carbon_aware"
-BASELINE_FILL = "#c3c2b7"                         # neutral grey for baselines
-LIMIT_SHADES = {"250": "#1c5cab", "1000": "#3987e5", "3000": "#86b6ef"}   # one-hue ordinal ramp
+BASELINE_FILL = "#c3c2b7"
+LIMIT_SHADES = {"250": "#1c5cab", "1000": "#3987e5", "3000": "#86b6ef"}
 NODE_ORDER = ["edge1", "edge2", "mumbai", "us_east_1", "stockholm"]
 
 
@@ -119,10 +107,9 @@ def chart_split(summary, order, out: Path, sub: str):
             w = 100 * summary[p]["split"].get(n, 0.0)
             if w <= 0:
                 continue
-            # 2 px surface gap between segments: white edge around each segment
             ax.barh(y, w, left=left, height=0.5, color=P.NODE_COLOR[n], edgecolor=P.SURFACE,
                     linewidth=1.5, zorder=2)
-            if w >= 12:                       # label only where it fits
+            if w >= 12:
                 ink = "#0b0b0b" if n == "stockholm" else "#ffffff"
                 ax.text(left + w / 2, y, f"{w:.0f}%", ha="center", va="center", color=ink, fontsize=8.5, zorder=3)
             left += w
@@ -143,7 +130,6 @@ def chart_split(summary, order, out: Path, sub: str):
 
 
 def _group_points(pts, xr, yr, tol=0.02):
-    """Merge policies whose dots coincide (within tol of each axis range)."""
     groups = []
     for p, x, y in pts:
         for g in groups:
@@ -156,7 +142,6 @@ def _group_points(pts, xr, yr, tol=0.02):
 
 
 def _spread(ys, min_gap):
-    """Label y positions, in order of ys, nudged apart by at least min_gap."""
     order = sorted(range(len(ys)), key=lambda i: ys[i])
     placed = [0.0] * len(ys)
     last = -math.inf
@@ -184,16 +169,14 @@ def chart_tradeoff(summary, order, out: Path, sub: str):
     for g, ly in zip(groups, label_y):
         text = ", ".join(_label(n) for n in g["names"])
         ours = OURS in g["names"]
-        # start the label past this point's horizontal error bar, so the bar never runs through text
         xerr = max(100 * summary[n]["miss_rate_sd"] if summary[n]["repeats"] > 1 else 0.0 for n in g["names"])
         lx = g["x"] + xerr + 0.02 * xmax
-        # ...and past any other dot (with its error bar) at about the label's height
         for o in groups:
             if o is not g and o["x"] >= g["x"] and abs(o["y"] - ly) < 0.05 * ymax:
                 oerr = max(100 * summary[n]["miss_rate_sd"] if summary[n]["repeats"] > 1 else 0.0
                            for n in o["names"])
                 lx = max(lx, o["x"] + oerr + 0.02 * xmax)
-        if abs(ly - g["y"]) > 1e-9:                      # moved: leader line back to the dot
+        if abs(ly - g["y"]) > 1e-9:
             ax.plot([g["x"], lx], [g["y"], ly], color=P.AXIS, linewidth=0.8, zorder=3)
         ax.annotate(text, (lx, ly), xytext=(3, 0), textcoords="offset points", va="center",
                     color=P.INK if ours else P.INK_2, fontsize=9,
