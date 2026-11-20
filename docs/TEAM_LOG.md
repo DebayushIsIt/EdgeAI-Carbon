@@ -16,6 +16,13 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - **Debayush:** run `python scripts/check_carbon.py` once with your own key in `.env` (all four zones should print live values), and note the result here.
 - **Debayush (nit):** `make_provider()`'s docstring says "Provider for the running scheduler", but the scheduler must not use it (it fetches inline); the project notes already say scripts only. Reword the docstring.
 
+## 2026-11-20
+
+### Suryansh: dashboard demo panel takes your own image (commit 6212902, logged late)
+- `dashboard/app.py`: the demo panel has an optional image upload (JPEG/PNG) with a preview; without one it sends the built-in test image as before. The result box now says which image was sent and what the model saw (label counts across the burst, best confidence).
+- `dashboard/data.py`: `send()` also returns `labels` (label → count) and `score` (best score). The label and score already come back from `node/server.py` through the scheduler's `/schedule` response; nothing changed there.
+- Debayush: nothing required.
+
 ## 2026-11-19
 
 ### Suryansh: live dashboard with demo panel
