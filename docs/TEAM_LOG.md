@@ -17,6 +17,12 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - **Debayush:** rehearse your live parts of `docs/demo_startup.md` (B2 start the Docker nodes, C5 stop/start mumbai for the failover demo) and fix anything in A1/A2/B2 that doesn't match your laptop.
 - **Suryansh:** review the `strip-comments` PR (all comments and docstrings removed from code files, runbook Part D line numbers updated). Merge it before the demo only if you're happy with the code tour without docstrings.
 
+## 2026-12-02
+
+### Suryansh: PR #4 merged; public copy of the repo
+- Merged PR #4 (strip-comments): no comments or docstrings in the code. 82 tests pass.
+- New public repo https://github.com/Suryansh-Mittal/EdgeAI-Carbon: a copy of `main`. `EdgeAI` (this repo) stays private and is where we keep working; the public copy is refreshed from it by Suryansh. `docs/demo_startup.md` A1/A4 now point the judges at the public copy.
+
 ## 2026-11-20
 
 ### Debayush: comments and docstrings removed from all code files (branch `strip-comments`)
@@ -125,7 +131,7 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 
 ### Debayush: live Electricity Maps wired into the scheduler (branch `electricity-maps`)
 - `scheduler/main.py`: new `fetcher_from_env()`. It reads `.env`, then returns `electricity_maps_fetcher(key)` when `ELECTRICITY_MAPS_API_KEY` is set, otherwise `offline_fetcher`, and logs which one at startup. The module-level `app` is now `create_app(fetcher=fetcher_from_env())`, so `uvicorn scheduler.main:app` uses live data with a key. `create_app()` itself still defaults to `offline_fetcher`, so tests never call the API even when a developer's `.env` has a key. Only the fetcher is passed; the Engine keeps building its own background-mode provider, as the handoff asked. `make_provider()` is left for scripts.
-- Merged `origin/main` again (evaluation framework). Conflicts: this log (kept main's, re-added my entries) and project-notes commands (kept both lines; the live-carbon line now describes the scheduler wiring).
+- Merged `origin/main` again (evaluation framework). Conflicts: this log (kept main's, re-added my entries) and the project notes commands (kept both lines; the live-carbon line now describes the scheduler wiring).
 - Tests: new `test_scheduler_uses_live_data_only_when_key_set` in `tests/test_carbon_provider.py`. 72 pass.
 - Checked by running the real app with a deliberately invalid key: startup logs `carbon data: live Electricity Maps`, all four fetches fail, every zone falls back to its default (tier `default`, `last_failure_s_ago` shown in `GET /carbon`), and the scheduler keeps serving. A real key wasn't tried from this session; Suryansh's key is the one used in runs.
 - Suryansh: review the PR; after merging, the temporary launcher isn't needed (see handoffs).
@@ -272,7 +278,7 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - Read PR #2: the `node/server.py` change matches the contract (timer starts after the body is received; other fields unchanged). Its base is the rewritten main, so the history-reset handoff is done.
 - Live check, 2026-11-18 evening: the Docker nodes on Debayush's laptop are still the old build (no `wait_ms`). Their service times were also unusual (edge2 424 ms, mumbai 37 ms), probably because the edge2 re-tune was running. Re-measure only after the rebuild.
 
-### Suryansh: coordination files (this log, project-notes sections)
+### Suryansh: coordination files (this log, project notes sections)
 - Added this log, plus a "Team and coordination" section in the project notes. Every change from now on gets an entry here.
 - Corrected outdated project-notes lines: the Docker nodes are not necessarily on the scheduler's laptop; the RTT figures are re-measured.
 

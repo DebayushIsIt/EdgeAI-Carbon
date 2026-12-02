@@ -34,7 +34,7 @@ All laptop commands run in **Git Bash** from the repo root. In VS Code: *Termina
 - [ ] Debayush's laptop: `./models` holds `mobilenetv2.onnx`, `yolov8n_320_ncnn_model/`, `yolov8n_640_ncnn_model/` (unzip `models_for_debayush.zip` if not).
 - [ ] Debayush's laptop: `docker compose build` **on good internet** (it downloads packages; don't do this on the hotspot). On the day, `up` then needs no download.
 - [ ] Phone: charged; Android battery optimisation **off** for Termux.
-- [ ] GitHub: the repo stays private (see A4). If the judges gave GitHub usernames in advance, add them as collaborators.
+- [ ] GitHub: the public copy https://github.com/Suryansh-Mittal/EdgeAI-Carbon is up to date with `main` (see A4).
 - [ ] Full rehearsal of Parts B–E.
 
 ### A2. Thirty minutes before
@@ -55,10 +55,10 @@ All laptop commands run in **Git Bash** from the repo root. In VS Code: *Termina
 - Display: mirror (Windows+P → Duplicate) if presenting on a projector.
 
 ### A4. Making the code visible to the judges
-The GitHub repo is **private** (decided 2026-11-20). The judges see the code like this:
+The working repo `EdgeAI` stays **private**; a public copy, https://github.com/Suryansh-Mittal/EdgeAI-Carbon (made 2026-12-02), is the one to share. The judges see the code like this:
 1. **On screen (main way):** VS Code with the repo; Part D is the tour (file and line for every part of the design). Hand them the mouse if they want to browse.
-2. **On GitHub, signed in as Suryansh:** open https://github.com/Suryansh-Mittal/EdgeAI in the browser tab. The `README.md` is the landing page: what the system does, how it decides, the results and a map of the code. The commit history shows the work over time.
-3. **If a judge wants access afterwards:** add their GitHub username under the repo's Settings → Collaborators → Add people (read access is enough). Don't change the visibility to public.
+2. **On GitHub, signed in as Suryansh:** open https://github.com/Suryansh-Mittal/EdgeAI-Carbon in the browser tab. The `README.md` is the landing page: what the system does, how it decides, the results and a map of the code. The commit history shows the work over time.
+3. **If a judge wants access afterwards:** give them the public link above. Don't change the private repo's visibility.
 
 ---
 
