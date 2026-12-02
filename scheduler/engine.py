@@ -1,23 +1,3 @@
-"""Scheduling loop: decide -> dispatch -> learn -> log, with retries and health checks.
-
-- Queue: a node's queue counts tasks dispatched to it and not yet answered. It goes up
-  before the dispatch is awaited, so concurrent requests see each other (asyncio runs
-  decide() and the increment without interleaving).
-- Learning: each reply updates the node's EWMA service time (per model) and its RTT
-  (e2e - service_ms, i.e. upload + HTTP + network).
-- Failure: a node that times out / errors is marked down and the task is re-decided
-  among the remaining nodes. Only if no node is left does the request fail (TC6: an
-  error, never a silently lost task). Every attempt is logged.
-- Health: every health_interval_s each node's GET /health sets healthy up or down.
-- Stale estimates: before each decision, estimates of nodes without a reply for
-  estimate_grace_s relax toward their config.toml baseline (half-life
-  estimate_half_life_s). Without this, a node not chosen after a burst kept its burst
-  RTT forever (live evaluation 2026-11-18: stockholm stuck at 1169 ms).
-- Carbon data: requests never wait for the carbon API. The provider runs in background
-  mode; a task checks every carbon_refresh_check_s and fetches zones that are due
-  (older than cache_ttl_s and not in their failure back-off) in worker threads.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -36,8 +16,6 @@ CARBON_FETCH_TIMEOUT_S = 10.0
 
 
 def offline_fetcher(zone: str) -> float:
-    """Placeholder until Electricity Maps is wired in: always fails, so the provider
-    falls back to the static defaults in config.toml (logged as tier 'default')."""
     raise RuntimeError("live carbon data not configured")
 
 
@@ -59,18 +37,13 @@ class Engine:
             retry_after_s=settings.carbon_retry_after_s, background=True)
         self.zones = sorted({spec.zone for spec in settings.nodes.values()} | {settings.origin_zone})
         self.states = {name: NodeState(spec) for name, spec in settings.nodes.items()}
-        self.policy_state = PolicyState()           # hysteresis + round-robin, per policy
+        self.policy_state = PolicyState()
         self.kinds = {name: spec.kind for name, spec in settings.nodes.items()}
         self._tasks: list[asyncio.Task] = []
 
-    # ------------------------------------------------------------ carbon data
     async def refresh_carbon(self) -> dict[str, bool]:
-        """Fetch every due zone in worker threads (never on the event loop), in parallel.
-        Returns zone -> fetched OK, for the zones that were due."""
         due = [z for z in self.zones if self.ci.needs_refresh(z)]
         self.ci.fetch_calls += len(due)
-        # wait_for caps a fetcher that ignores its own timeout (the thread is abandoned,
-        # the zone counts as failed and backs off)
         results = await asyncio.gather(
             *(asyncio.wait_for(asyncio.to_thread(self.ci.fetch, z), CARBON_FETCH_TIMEOUT_S)
               for z in due),
@@ -94,19 +67,15 @@ class Engine:
             await asyncio.sleep(self.settings.carbon_refresh_check_s)
             try:
                 await self.refresh_carbon()
-            except Exception:           # never let carbon data kill the loop
+            except Exception:
                 pass
 
-    # ------------------------------------------------------------ stale estimates
     def relax_estimates(self) -> None:
-        """Let estimates of nodes we haven't heard from drift back to their baseline
-        (latency.NodeState.relax), so a node isn't written off by one bad burst."""
         now = self.clock()
         for st in self.states.values():
-            if st.queue == 0:           # a node with tasks still in flight is busy, not stale
+            if st.queue == 0:
                 st.relax(now, self.settings.estimate_half_life_s, self.settings.estimate_grace_s)
 
-    # ------------------------------------------------------------ health
     async def check_health(self) -> dict[str, bool]:
         names = list(self.states)
         results = await asyncio.gather(*(self.dispatcher.health(self.states[n]) for n in names))
@@ -119,11 +88,10 @@ class Engine:
             await asyncio.sleep(self.settings.health_interval_s)
             try:
                 await self.check_health()
-            except Exception:           # a health round must never kill the loop
+            except Exception:
                 pass
 
     async def start(self) -> None:
-        # first carbon fetch and health round in parallel, bounded by their own timeouts
         await asyncio.gather(self.check_health(), self.refresh_carbon(), return_exceptions=True)
         self._tasks = [asyncio.create_task(self._health_loop()),
                        asyncio.create_task(self._carbon_loop())]
@@ -134,7 +102,6 @@ class Engine:
         await self.dispatcher.aclose()
         self.log.close()
 
-    # ------------------------------------------------------------ scheduling
     async def schedule(self, image: bytes, model: str, latency_limit_ms: float,
                        policy: str = "carbon_aware") -> dict:
         s = self.settings
@@ -154,7 +121,6 @@ class Engine:
                       image_kb=len(image) / 1000, states=self.states, policy=policy)
 
         while True:
-            # Hard cap: one try per node at most, so a bug can never loop forever on a dead node.
             if len(attempts) >= len(self.states):
                 rid = self.log.log(status="failed", attempts=attempts, decision_us=decision_us,
                                    error="every node failed this request", **common)
@@ -203,8 +169,6 @@ class Engine:
             st.record_service(model, float(res["service_ms"]), s.ewma_alpha, now)
             st.record_rtt(float(res["net_ms"]), s.ewma_alpha, now)
             c = d.chosen_candidate
-            # carbon of what actually ran: compute energy scales with the measured service
-            # time (prediction used the EWMA); network energy doesn't depend on it
             predicted_svc = snapshot[d.chosen][2] or float(res["service_ms"])
             actual_ug = (c.carbon.compute_ug * float(res["service_ms"]) / predicted_svc
                          + c.carbon.network_ug)
@@ -219,12 +183,12 @@ class Engine:
                 "score": res.get("score"),
                 "latency_ms": res["e2e_ms"],
                 "service_ms": res["service_ms"],
-                "wait_ms": res.get("wait_ms"),       # None if the node doesn't report it
+                "wait_ms": res.get("wait_ms"),
                 "net_ms": res["net_ms"],
                 "met_limit": res["e2e_ms"] <= latency_limit_ms,
                 "predicted_latency_ms": c.latency_ms,
-                "gco2_ug": c.gco2_ug,                 # predicted at decision time
-                "actual_gco2_ug": actual_ug,          # with the measured service time
+                "gco2_ug": c.gco2_ug,
+                "actual_gco2_ug": actual_ug,
                 "ci_tier": c.ci.tier,
                 "policy": policy,
                 "decision_us": decision_us,
@@ -233,9 +197,6 @@ class Engine:
             }
 
     def reset(self) -> None:
-        """Forget everything learned (EWMA estimates, hysteresis, round-robin), back to
-        config.toml baselines. For evaluation runs: every policy starts from the same
-        state. Health flags are kept. Refused while tasks are in flight."""
         if any(st.queue for st in self.states.values()):
             raise ScheduleError(409, "tasks in flight; reset when idle")
         healthy = {n: st.healthy for n, st in self.states.items()}

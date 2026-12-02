@@ -1,10 +1,3 @@
-"""SQLite log of every scheduling decision: the evaluation dataset and the dashboard's source.
-
-requests   one row per POST /schedule: what was asked, what happened, how long it took
-candidates one row per node evaluated in each attempt: predicted latency, µg CO2, feasible,
-           which carbon-data tier was used and how old it was, the node's live state
-"""
-
 from __future__ import annotations
 
 import sqlite3
@@ -19,38 +12,36 @@ from .latency import NodeState
 
 @dataclass
 class Attempt:
-    """One decide() + dispatch. `snapshot` is each candidate's (queue, rtt_ms, service_ms)
-    exactly as the scheduler saw it when deciding."""
     decision: Decision
     snapshot: dict[str, tuple[int, float, float | None]]
-    outcome: str = "pending"                 # ok | node_down | rejected | bad_request
+    outcome: str = "pending"
     error: str | None = field(default=None)
 
 SCHEMA = """
-PRAGMA journal_mode = WAL;              -- the dashboard can read while the scheduler writes
+PRAGMA journal_mode = WAL;
 CREATE TABLE IF NOT EXISTS requests (
     id                    INTEGER PRIMARY KEY,
-    ts                    REAL NOT NULL,          -- unix seconds
+    ts                    REAL NOT NULL,
     model                 TEXT NOT NULL,
     latency_limit_ms      REAL NOT NULL,
     image_kb              REAL,
-    status                TEXT NOT NULL,          -- ok | failed | bad_request
+    status                TEXT NOT NULL,
     chosen                TEXT,
-    reason                TEXT,                   -- min_carbon | hysteresis | fallback_fastest
+    reason                TEXT,
     attempts              INTEGER,
     predicted_latency_ms  REAL,
     predicted_ug          REAL,
-    actual_latency_ms     REAL,                   -- scheduler -> node -> scheduler
+    actual_latency_ms     REAL,
     service_ms            REAL,
-    net_ms                REAL,                   -- e2e - service - wait: network only
+    net_ms                REAL,
     met_limit             INTEGER,
     label                 TEXT,
     score                 REAL,
-    decision_us           REAL,                   -- time spent in decide(), first attempt
+    decision_us           REAL,
     error                 TEXT,
-    wait_ms               REAL,                   -- queued at the node for its lock (NULL: node didn't report)
-    policy                TEXT,                   -- routing policy (scheduler/policies.py)
-    actual_ug             REAL                    -- gCO2 with the measured service time (predicted_ug used the EWMA)
+    wait_ms               REAL,
+    policy                TEXT,
+    actual_ug             REAL
 );
 CREATE TABLE IF NOT EXISTS candidates (
     request_id            INTEGER NOT NULL REFERENCES requests(id),
@@ -64,9 +55,9 @@ CREATE TABLE IF NOT EXISTS candidates (
     total_ug              REAL,
     feasible              INTEGER,
     chosen                INTEGER,
-    outcome               TEXT,                   -- ok | node_down | rejected | NULL (not chosen)
+    outcome               TEXT,
     ci_g_per_kwh          REAL,
-    ci_tier               TEXT,                   -- cache | live | stale | default
+    ci_tier               TEXT,
     ci_age_s              REAL,
     queue                 INTEGER,
     rtt_ms                REAL,
@@ -84,7 +75,6 @@ class DecisionLog:
             path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(str(path), check_same_thread=False)
         self.db.executescript(SCHEMA)
-        # Databases created before wait_ms existed: add the column instead of failing.
         cols = {row[1] for row in self.db.execute("PRAGMA table_info(requests)")}
         for col, typ in (("wait_ms", "REAL"), ("policy", "TEXT"), ("actual_ug", "REAL")):
             if col not in cols:

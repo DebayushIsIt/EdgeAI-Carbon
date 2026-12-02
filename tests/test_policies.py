@@ -1,9 +1,3 @@
-"""Baseline policies (guide slide 17) on the frozen config, idle, mobilenetv2, 1 s limit.
-
-Predicted per node: edge1 103 ms / 47 µg, edge2 82 / 47, mumbai 58 / 187,
-us_east_1 298 / 141, stockholm 218 / 82 (grid IN-SO 630, IN-WE 660, PJM 390, SE 35).
-"""
-
 import asyncio
 import dataclasses
 import sqlite3
@@ -31,17 +25,17 @@ def pick(policy, states, settings, ci, state=None, limit=1000):
 
 
 @pytest.mark.parametrize("policy, expected", [
-    ("carbon_aware", "edge2"),      # edges tie on carbon; edge2 is faster
+    ("carbon_aware", "edge2"),
     ("cloud_only", "us_east_1"),
-    ("edge_only", "edge2"),         # least predicted latency among edges
-    ("latency_only", "mumbai"),     # fastest, dirtiest cloud
-    ("greenest_grid", "stockholm"), # cleanest grid, ignores energy
-    ("prd_score", "stockholm"),     # 0.6*CI + 0.4*ms: dominated by grid intensity
+    ("edge_only", "edge2"),
+    ("latency_only", "mumbai"),
+    ("greenest_grid", "stockholm"),
+    ("prd_score", "stockholm"),
 ])
 def test_policy_choice(policy, expected, states, settings, ci):
     d = pick(policy, states, settings, ci)
     assert d.chosen == expected
-    assert len(d.candidates) == 5                       # every policy logs all candidates
+    assert len(d.candidates) == 5
 
 
 def test_round_robin_cycles_all_healthy_nodes(states, settings, ci):
@@ -74,8 +68,6 @@ def test_policy_hysteresis_is_kept_per_policy(states, settings, ci):
     assert st.last_choice == {("carbon_aware", MN): "edge2", ("latency_only", MN): "mumbai"}
 
 
-# ---------------------------------------------------------------- through the API
-
 @pytest.fixture
 def api(settings, tmp_path):
     nodes = {n: dataclasses.replace(spec, host=f"{n}.test", port=8000)
@@ -97,7 +89,6 @@ def test_api_policy_param_response_and_log(api):
     client, _, db = api
     out = client.post("/schedule", params={"policy": "latency_only"}, content=b"img").json()
     assert out["node"] == "mumbai" and out["policy"] == "latency_only"
-    # actual carbon uses the measured 120 ms instead of the predicted 28 ms service time
     assert out["actual_gco2_ug"] > out["gco2_ug"]
     assert out["decision_us"] > 0
     con = sqlite3.connect(db)
@@ -109,13 +100,13 @@ def test_api_policy_param_response_and_log(api):
 def test_api_reset_restores_baselines(api):
     client, app, _ = api
     eng = app.state.engine
-    client.post("/schedule", content=b"img")            # learns 120 ms on edge2
+    client.post("/schedule", content=b"img")
     assert eng.states["edge2"].service_ms[MN] != settings_baseline(eng, "edge2")
     assert client.post("/reset").status_code == 200
     assert eng.states["edge2"].service_ms[MN] == settings_baseline(eng, "edge2")
     assert eng.policy_state.last_choice == {}
     eng.states["mumbai"].queue = 1
-    assert client.post("/reset").status_code == 409     # never while tasks are in flight
+    assert client.post("/reset").status_code == 409
     eng.states["mumbai"].queue = 0
 
 

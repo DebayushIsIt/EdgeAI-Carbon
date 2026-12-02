@@ -1,15 +1,3 @@
-"""Run the policy comparison against a running scheduler, then summarize.
-
-    python scripts/run_eval.py --profile bursty --repeats 3
-    python scripts/run_eval.py --profile smoke --repeats 1 --policies carbon_aware,cloud_only
-
-Needs the scheduler running (uvicorn scheduler.main:app --port 8080) and the nodes up.
-Results go to results/<timestamp>_<profile>/: rows.jsonl (one line per request),
-meta.json (workload, git commit, config.toml, node and carbon state), summary.md/json,
-charts/*.png.
-Commit the results directory: it's evaluation data.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -21,15 +9,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from evaluation.analyze import analyze, to_markdown  # noqa: E402
-from evaluation.compare_charts import render  # noqa: E402
-from evaluation.runner import run  # noqa: E402
-from evaluation.workload import PROFILES, generate  # noqa: E402
-from scheduler.policies import POLICIES  # noqa: E402
+from evaluation.analyze import analyze, to_markdown
+from evaluation.compare_charts import render
+from evaluation.runner import run
+from evaluation.workload import PROFILES, generate
+from scheduler.policies import POLICIES
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description='Run the policy comparison against a running scheduler, then summarize.')
     ap.add_argument("--scheduler", default="http://127.0.0.1:8080")
     ap.add_argument("--profile", default="bursty", choices=sorted(PROFILES))
     ap.add_argument("--policies", default=",".join(POLICIES))

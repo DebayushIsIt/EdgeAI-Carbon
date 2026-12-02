@@ -1,12 +1,3 @@
-"""Live dashboard for the carbon-aware scheduler.
-
-    .venv/Scripts/python -m streamlit run dashboard/app.py
-
-Reads the scheduler's SQLite decision log (config.toml db_path) and its API
-(SCHEDULER_URL, default http://127.0.0.1:8080), refreshing every 10 s. The sidebar
-demo panel sends requests through the scheduler (one, or a burst).
-"""
-
 from __future__ import annotations
 
 import os
@@ -18,14 +9,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import altair as alt  # noqa: E402
-import pandas as pd  # noqa: E402
-import streamlit as st  # noqa: E402
+import altair as alt
+import pandas as pd
+import streamlit as st
 
-from dashboard import data as D  # noqa: E402
-from evaluation.palette import NODE_COLOR, NODE_LABEL, NODE_ORDER  # noqa: E402
-from scheduler.config import load_settings  # noqa: E402
-from scheduler.policies import POLICIES  # noqa: E402
+from dashboard import data as D
+from evaluation.palette import NODE_COLOR, NODE_LABEL, NODE_ORDER
+from scheduler.config import load_settings
+from scheduler.policies import POLICIES
 
 SCHEDULER = os.environ.get("SCHEDULER_URL", "http://127.0.0.1:8080")
 SAMPLE = ROOT / "tests" / "fixtures" / "sample.jpg"
@@ -41,7 +32,6 @@ NODE_COLOR_SCALE = alt.Scale(domain=[NODE_LABEL[n] for n in NODE_ORDER],
                              range=[NODE_COLOR[n] for n in NODE_ORDER])
 
 
-# ---------------------------------------------------------------- sidebar: demo panel
 with st.sidebar:
     st.header("Demo panel")
     upload = st.file_uploader("Your image (optional)", type=["jpg", "jpeg", "png"],
@@ -82,7 +72,6 @@ with st.sidebar:
             + (f"  \nErrors: {', '.join(sorted(set(act['errors'])))}" if act["errors"] else ""))
 
 
-# ---------------------------------------------------------------- header + filters
 st.title("Carbon-aware inference scheduler")
 f1, f2, f3 = st.columns([1, 1, 2])
 window = f1.selectbox("Time window", list(WINDOWS), index=1)
@@ -107,7 +96,6 @@ def live() -> None:
         st.warning(f"Scheduler not answering at {SCHEDULER}. Start it with "
                    "`.venv/Scripts/python -m uvicorn scheduler.main:app --port 8080`. Showing the log only.")
 
-    # ---- headline numbers
     k = D.kpis(rows)
     m = st.columns(5)
     m[0].metric("Requests served", f"{k['served']:,}", help=f"{k['failed']} failed" if k["failed"] else None)
@@ -118,7 +106,6 @@ def live() -> None:
     m[3].metric("Within latency limit", "–" if k["within_limit"] is None else f"{100 * k['within_limit']:.0f}%")
     m[4].metric("Decision time", "–" if k["decision_us"] is None else f"{k['decision_us']:.0f} µs")
 
-    # ---- nodes and grid
     st.subheader("Nodes")
     if nodes:
         zones = (carbon or {}).get("zones", {})
@@ -149,7 +136,6 @@ def live() -> None:
     df["Within limit"] = df["met_limit"].map({1: "yes", 0: "no"}).fillna("no")
     served = df[df["status"] == "ok"]
 
-    # ---- charts
     left, right = st.columns([2, 1])
     with left:
         st.subheader("Carbon per request")
@@ -174,12 +160,10 @@ def live() -> None:
                         x=alt.X("share:Q", axis=alt.Axis(format="%"), title="share of served requests"),
                         color=alt.Color("Node:N", scale=NODE_COLOR_SCALE, legend=None),
                         tooltip=["Node", "requests", alt.Tooltip("share:Q", format=".0%")]))
-        # text wears ink, never the series colour
         labels = bars.mark_text(align="left", dx=4).encode(text=alt.Text("share:Q", format=".0%"),
                                                            color=alt.value("#52514e"))
         st.altair_chart((bars + labels).properties(height=280), use_container_width=True)
 
-    # ---- recent decisions
     st.subheader("Latest decisions")
     df["time"] = df["time"].dt.strftime("%H:%M:%S")
     recent = df.head(15)[["time", "Policy", "Node", "reason", "latency_limit_ms", "actual_latency_ms",

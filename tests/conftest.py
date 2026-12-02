@@ -8,7 +8,6 @@ from scheduler.latency import NodeState
 
 FROZEN = Path(__file__).parent / "fixtures" / "config_frozen.toml"
 
-# Grid intensities used by the guide's worked example (g/kWh).
 GRID = {"IN-SO": 630, "IN-WE": 660, "US-MIDA-PJM": 390, "SE-SE3": 35}
 
 
@@ -28,5 +27,4 @@ def ci(settings) -> CarbonIntensityProvider:
 
 
 def queue_work(state: NodeState, model: str, work_ms: float) -> None:
-    """Fill a node's queue with about `work_ms` of pending work."""
     state.queue = round(work_ms / state.service_ms[model])

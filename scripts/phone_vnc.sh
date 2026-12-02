@@ -1,11 +1,4 @@
 #!/bin/bash
-# Laptop-side control of the phone's XFCE desktop over VNC (TigerVNC display :1, port 5901).
-#   bash scripts/phone_vnc.sh start | stop | status
-# Run `python scripts/find_phone.py` first if the network changed.
-#
-# The phone's /root/startvnc.sh starts Xtigervnc in the background and exits, and
-# proot-distro kills every process when its session ends. So `start` keeps a detached
-# proot session alive for as long as Xtigervnc runs (process name is Xtigervnc, not Xvnc).
 set -eu
 cd "$(dirname "$0")/.."
 IN_DEBIAN="proot-distro login debian --"
@@ -26,7 +19,6 @@ case "${1:-status}" in
     echo "not reachable after 30 s; log:"; ssh phone 'tail -20 $HOME/vnc_session.log'; exit 1 ;;
   stop)
     ssh -T -o BatchMode=yes phone "$IN_DEBIAN vncserver -kill :1" 2>&1 | tail -1 || true
-    # release the wake lock only if the inference server doesn't still need it
     if ssh -T -o BatchMode=yes phone "$IN_DEBIAN bash /root/edgeai/node/run_node.sh status" 2>/dev/null | grep -q "^running"; then
       echo "node server still running: wake lock kept"
     else

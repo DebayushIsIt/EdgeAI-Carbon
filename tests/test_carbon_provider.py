@@ -1,5 +1,3 @@
-"""Electricity Maps fetcher and provider wiring. No network: the HTTP call is faked."""
-
 import io
 import json
 import urllib.error
@@ -45,7 +43,6 @@ def test_fetcher_raises_on_missing_value():
 
 
 def test_provider_falls_back_when_zone_not_in_plan(settings):
-    # e.g. a free key that covers only some zones: 403 for the rest -> static default
     forbidden = urllib.error.HTTPError("u", 403, "Forbidden", {}, None)
     p = make_provider(settings, api_key="K")
     p.fetch = electricity_maps_fetcher("K", opener=fake_opener(
@@ -65,7 +62,7 @@ def test_provider_without_key_uses_defaults(settings, monkeypatch):
 def test_scheduler_uses_live_data_only_when_key_set(monkeypatch):
     import scheduler.main as m
     from scheduler.engine import offline_fetcher
-    monkeypatch.setattr(m, "_load_dotenv", lambda: None)      # ignore a real .env
+    monkeypatch.setattr(m, "_load_dotenv", lambda: None)
     monkeypatch.delenv("ELECTRICITY_MAPS_API_KEY", raising=False)
     assert m.fetcher_from_env() is offline_fetcher
     monkeypatch.setenv("ELECTRICITY_MAPS_API_KEY", "K")

@@ -1,11 +1,3 @@
-"""Per-policy metrics from a run directory (guide 2.6 steps 5 and 7).
-
-Per (policy, repeat): requests, deadline misses (failed requests count as misses),
-mean actual µg CO2 per inference (served requests), p50/p95 latency, routing split,
-miss rate per latency limit, decision overhead. Then mean ± sample std across repeats,
-and the carbon saving relative to cloud_only.
-"""
-
 from __future__ import annotations
 
 import json

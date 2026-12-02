@@ -1,6 +1,3 @@
-"""Scheduler API end to end with fake nodes (httpx.MockTransport): dispatch, learning,
-retries, health checks and the SQLite decision log. No network, no real nodes."""
-
 import asyncio
 import dataclasses
 import json
@@ -13,11 +10,10 @@ from fastapi.testclient import TestClient
 from scheduler.dispatcher import HttpDispatcher
 from scheduler.main import create_app
 
-IMG = b"\xff\xd8fake-jpeg-bytes" * 1000          # ~16 KB; fake nodes never decode it
+IMG = b"\xff\xd8fake-jpeg-bytes" * 1000
 
 
 class FakeNodes:
-    """Behaviour per node: up, service_ms, and what /infer does (ok | down | 404 | 400)."""
 
     def __init__(self, names):
         self.cfg = {n: {"up": True, "service_ms": 50.0, "infer": "ok"} for n in names}
@@ -76,7 +72,7 @@ def test_routes_to_greenest_feasible_node_and_logs_every_candidate(setup):
     out = r.json()
     assert out["node"] in ("edge1", "edge2") and out["reason"] == "min_carbon"
     assert out["attempts"] == 1 and out["met_limit"] and out["label"] == "pinwheel"
-    assert out["ci_tier"] == "default"                  # no live carbon data configured yet
+    assert out["ci_tier"] == "default"
 
     req = rows(db, "SELECT * FROM requests")
     assert len(req) == 1 and req[0]["status"] == "ok" and req[0]["chosen"] == out["node"]
@@ -90,26 +86,25 @@ def test_routes_to_greenest_feasible_node_and_logs_every_candidate(setup):
 def test_reply_updates_ewma_service_time_rtt_and_queue(setup):
     client, fake, _, app = setup
     fake.cfg["edge2"]["service_ms"] = 180.0
-    fake.cfg["edge1"]["up"] = False                     # force edge2
+    fake.cfg["edge1"]["up"] = False
     asyncio.run(app.state.engine.check_health())
     before = app.state.engine.states["edge2"].service_ms["mobilenetv2"]
     assert post(client).json()["node"] == "edge2"
     st = app.state.engine.states["edge2"]
     assert st.service_ms["mobilenetv2"] == pytest.approx(0.8 * before + 0.2 * 180.0)
-    assert st.queue == 0                                 # back to idle after the reply
-    assert st.rtt_ms != 2                                # learned from e2e - service
+    assert st.queue == 0
+    assert st.rtt_ms != 2
 
 
 def test_failed_node_is_marked_down_and_task_retried_elsewhere(setup):
     client, fake, db, app = setup
-    fake.cfg["edge2"]["infer"] = "down"                  # edge2 wins on latency, then times out
+    fake.cfg["edge2"]["infer"] = "down"
     out = post(client).json()
     assert out["attempts"] == 2 and out["node"] == "edge1"
     assert app.state.engine.states["edge2"].healthy is False
     chosen = rows(db, "SELECT attempt, node, outcome FROM candidates WHERE chosen = 1 ORDER BY attempt")
     assert chosen == [{"attempt": 1, "node": "edge2", "outcome": "node_down"},
                       {"attempt": 2, "node": "edge1", "outcome": "ok"}]
-    # the next request does not try edge2 again
     fake.calls.clear()
     assert post(client).json()["node"] == "edge1" and fake.calls == ["edge1"]
 
@@ -148,16 +143,16 @@ def test_bad_input(setup):
     assert post(client, model="resnet50").status_code == 400
     assert post(client, body=b"").status_code == 400
     assert post(client, limit=0).status_code == 400
-    fake.cfg["edge1"]["infer"] = fake.cfg["edge2"]["infer"] = "400"   # node can't decode it
+    fake.cfg["edge1"]["infer"] = fake.cfg["edge2"]["infer"] = "400"
     r = post(client)
-    assert r.status_code == 400 and len(fake.calls) == 1             # no retry on bad input
+    assert r.status_code == 400 and len(fake.calls) == 1
     assert rows(db, "SELECT status FROM requests") == [{"status": "bad_request"}]
 
 
 def test_busy_edges_spill_to_stockholm_through_the_api(setup):
     client, fake, _, app = setup
     for e in ("edge1", "edge2"):
-        app.state.engine.states[e].queue = 30            # ~2.4 s of queued work each
+        app.state.engine.states[e].queue = 30
     out = post(client, limit=1000).json()
     assert out["node"] == "stockholm"
     for e in ("edge1", "edge2"):
@@ -170,7 +165,7 @@ def test_wait_ms_is_returned_and_logged(setup):
     out = post(client).json()
     assert out["node"] == "edge2" and out["wait_ms"] == 12.5 and out["net_ms"] >= 0
     assert rows(db, "SELECT wait_ms FROM requests") == [{"wait_ms": 12.5}]
-    fake.cfg["edge2"].pop("wait_ms")                       # a node without PR #2
+    fake.cfg["edge2"].pop("wait_ms")
     out = post(client).json()
     assert out["wait_ms"] is None
     assert rows(db, "SELECT wait_ms FROM requests ORDER BY id")[-1] == {"wait_ms": None}

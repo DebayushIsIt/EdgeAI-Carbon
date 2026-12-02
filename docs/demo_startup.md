@@ -223,18 +223,18 @@ Open each file at the line (Ctrl+P, type the file name, then Ctrl+G and the line
 | What to show | File : line | One sentence |
 |---|---|---|
 | All model parameters in one place | `config.toml` | Every node: zone, RTT, power, PUE or wall-plug factor, measured service time per model with runtime and precision. ⚑ marks estimates. |
-| Decision rule | `scheduler/decision.py:1` (docstring), `choose` at `:81` | Feasible = L ≤ 0.9 × limit; min carbon among feasible (5% hysteresis); none feasible → fastest. |
-| Latency model | `scheduler/latency.py:47` | `rtt + (queue + 1) × service_ms`. |
-| Online learning | `scheduler/latency.py:50` and `:55`, relax at `:64` | EWMA of measured service time and RTT; stale estimates relax back to the baseline. |
-| Carbon model | `scheduler/carbon.py:19`, `:23`, `:43` | Compute energy (P_active − P_idle) × t × k, network energy kB × kWh/GB, J → µg with the node's grid (compute) and the path's average grid (network). |
-| Carbon data fallback | `scheduler/carbon_provider.py:82` | cache → stale → static default; fetched in the background, never on the request path. |
-| One dispatch interface | `scheduler/dispatcher.py:39` (abstract), `:52` (HTTP) | NodeDown / NodeRejected / BadRequest drive retries. |
-| Request flow | `scheduler/engine.py:138` `schedule` | decide → dispatch → learn → log, retry on another node. |
-| Baselines | `scheduler/policies.py:1` and `select` at `:42` | Ours + six baselines, chosen per request with `?policy=`. |
+| Decision rule | `scheduler/decision.py:41` `evaluate`, `choose` at `:71` | Feasible = L ≤ 0.9 × limit; min carbon among feasible (5% hysteresis); none feasible → fastest. |
+| Latency model | `scheduler/latency.py:32` | `rtt + (queue + 1) × service_ms`. |
+| Online learning | `scheduler/latency.py:35` and `:40`, relax at `:49` | EWMA of measured service time and RTT; stale estimates relax back to the baseline. |
+| Carbon model | `scheduler/carbon.py:9`, `:13`, `:33` | Compute energy (P_active − P_idle) × t × k, network energy kB × kWh/GB, J → µg with the node's grid (compute) and the path's average grid (network). |
+| Carbon data fallback | `scheduler/carbon_provider.py:65` | cache → stale → static default; fetched in the background, never on the request path. |
+| One dispatch interface | `scheduler/dispatcher.py:30` (abstract), `:43` (HTTP) | NodeDown / NodeRejected / BadRequest drive retries. |
+| Request flow | `scheduler/engine.py:105` `schedule` | decide → dispatch → learn → log, retry on another node. |
+| Baselines | `scheduler/policies.py:7` (policy list) and `select` at `:23` | Ours + six baselines, chosen per request with `?policy=`. |
 | API | `scheduler/main.py` | `POST /schedule`, `GET /nodes`, `GET /carbon`, `GET /policies`, `POST /reset`, `GET /healthz`. |
-| Decision log | `scheduler/decision_log.py:28` | SQLite: every request and **every candidate** with its numbers. |
-| Node server (phone and Docker, same code) | `node/server.py:149` health, `:160` infer | MobileNetV2 on ONNX Runtime, YOLOv8n on NCNN. |
-| Tests TC1–TC10 | `tests/test_decision.py:27` onwards | The design test cases, one function each. |
+| Decision log | `scheduler/decision_log.py:20` | SQLite: every request and **every candidate** with its numbers. |
+| Node server (phone and Docker, same code) | `node/server.py:133` health, `:144` infer | MobileNetV2 on ONNX Runtime, YOLOv8n on NCNN. |
+| Tests TC1–TC10 | `tests/test_decision.py:19` onwards | The design test cases, one function each. |
 | Evaluation | `evaluation/workload.py`, `evaluation/runner.py`, `evaluation/analyze.py` | Seeded Poisson + bursts, each policy replayed, analysed with mean ± sd over repeats. |
 | Emulated nodes | `docker-compose.yml`, `docker/entrypoint.sh` | CPU limit for edge2, `tc netem` delay for the clouds. |
 | Dashboard | `dashboard/app.py`, queries in `dashboard/data.py` | Reads the SQLite log and the scheduler API every 10 s. |

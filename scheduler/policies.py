@@ -1,21 +1,3 @@
-"""Routing policies: ours plus the baselines from the guide (section 2.6 / slide 17).
-
-Every policy picks from the same candidates (decision.evaluate), so predicted latency,
-carbon and carbon-data tier are computed identically and logged the same way. Only the
-choice differs. Selected per request: POST /schedule?policy=<name>.
-
-  carbon_aware   ours: latency as a constraint (0.9 x limit), then min gCO2/task,
-                 5% hysteresis, fastest node if none is feasible
-  cloud_only     always one cloud region (us_east_1, as in the original PRD); if it's
-                 down, the fastest other cloud
-  edge_only      edge nodes only, least predicted latency (spreads load over the edges)
-  round_robin    cycle through the healthy nodes
-  latency_only   fastest predicted node, carbon ignored
-  greenest_grid  lowest grid intensity (gCO2/kWh) of the node's zone, energy ignored
-  prd_score      the original PRD's weighted sum 0.6 * CI + 0.4 * latency_ms
-                 (mixes g/kWh with ms on purpose: that's the flaw being evaluated)
-"""
-
 from __future__ import annotations
 
 from collections import defaultdict
@@ -28,11 +10,10 @@ CLOUD_ONLY_NODE = "us_east_1"
 
 
 class PolicyState:
-    """Per-policy memory: hysteresis (last choice) and round-robin position."""
 
     def __init__(self) -> None:
-        self.last_choice: dict[tuple[str, str], str] = {}     # (policy, model) -> node
-        self.rr_next: dict[str, int] = defaultdict(int)       # model -> counter
+        self.last_choice: dict[tuple[str, str], str] = {}
+        self.rr_next: dict[str, int] = defaultdict(int)
 
     def reset(self) -> None:
         self.last_choice.clear()
@@ -76,7 +57,7 @@ def select(policy: str, candidates: list[Candidate], latency_limit_ms: float,
         d = pick(min(cands, key=lambda c: (c.latency_ms, c.node)))
     elif policy == "greenest_grid":
         d = pick(min(cands, key=lambda c: (c.ci.g_per_kwh, c.latency_ms)))
-    else:  # prd_score
+    else:
         d = pick(min(cands, key=lambda c: (0.6 * c.ci.g_per_kwh + 0.4 * c.latency_ms, c.node)))
 
     state.last_choice[(policy, model)] = d.chosen

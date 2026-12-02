@@ -1,9 +1,3 @@
-"""Read-only queries for the dashboard (SQLite decision log + scheduler API).
-
-Kept free of Streamlit so it can be tested. The scheduler writes the log in WAL mode,
-so reading while it runs is safe.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -26,8 +20,6 @@ def connect(db_path: Path | str) -> sqlite3.Connection | None:
 
 
 def recent_requests(con, since_ts: float, policy: str | None = None, limit: int = 2000) -> list[dict]:
-    """Requests since `since_ts` (newest first), with the cloud-only reference: the
-    us_east_1 candidate's predicted µg in the same decision (first attempt)."""
     q = """SELECT r.id, r.ts, r.model, r.latency_limit_ms, r.status, r.chosen, r.reason, r.policy,
                   r.actual_latency_ms, r.met_limit, r.predicted_ug, r.actual_ug, r.decision_us,
                   r.wait_ms, r.attempts,
@@ -50,7 +42,6 @@ def policies_seen(con) -> list[str]:
 
 
 def kpis(rows: list[dict]) -> dict:
-    """Headline numbers over served requests (failed ones count against 'within limit')."""
     n = len(rows)
     ok = [r for r in rows if r["status"] == "ok"]
     ug = [r["actual_ug"] if r["actual_ug"] is not None else r["predicted_ug"] for r in ok]
@@ -61,7 +52,6 @@ def kpis(rows: list[dict]) -> dict:
         "served": len(ok),
         "failed": n - len(ok),
         "mean_ug": sum(ug) / len(ug) if ug else None,
-        # same requests, had they gone to us-east-1 (its predicted cost at decision time)
         "saving_vs_cloud_only": (1 - sum(a for a, _ in pairs) / sum(c for _, c in pairs)) if pairs else None,
         "within_limit": sum(bool(r["met_limit"]) for r in rows) / n if n else None,
         "decision_us": sum(dec) / len(dec) if dec else None,
@@ -75,8 +65,6 @@ def routing_split(rows: list[dict]) -> dict[str, int]:
             out[r["chosen"]] = out.get(r["chosen"], 0) + 1
     return out
 
-
-# ---------------------------------------------------------------- scheduler API
 
 def api_get(base: str, path: str, timeout: float = 2.0):
     try:
@@ -101,7 +89,6 @@ async def _send(base: str, image: bytes, model: str, limit_ms: float, policy: st
 
 
 def send(base: str, image: bytes, model: str, limit_ms: float, policy: str, n: int = 1) -> dict:
-    """Send n requests at once through the scheduler; summarize what happened."""
     t0 = time.perf_counter()
     res = asyncio.run(_send(base, image, model, limit_ms, policy, n))
     ok = [r for r in res if "error" not in r]
@@ -115,7 +102,7 @@ def send(base: str, image: bytes, model: str, limit_ms: float, policy: str, n: i
         "sent": n, "ok": len(ok), "errors": [r["error"] for r in res if "error" in r],
         "met": sum(bool(r.get("met_limit")) for r in ok),
         "nodes": nodes,
-        "labels": labels,                     # what the model saw, e.g. {"tabby": 20}
+        "labels": labels,
         "score": max((r.get("score") or 0) for r in ok) if ok else None,
         "mean_ug": sum(r.get("actual_gco2_ug") or r["gco2_ug"] for r in ok) / len(ok) if ok else None,
         "wall_s": time.perf_counter() - t0,

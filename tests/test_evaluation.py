@@ -1,5 +1,3 @@
-"""Evaluation framework: seeded workloads, replay timing, analysis maths."""
-
 import asyncio
 import json
 import statistics
@@ -25,7 +23,7 @@ def test_workload_shape():
     assert ts == sorted(ts) and 0 <= ts[0] and ts[-1] < 100
     in_burst = sum(50 <= t < 60 for t in ts)
     outside = len(ts) - in_burst
-    assert in_burst / 10 > 5 * (outside / 90)               # burst ~10/s vs base ~1/s
+    assert in_burst / 10 > 5 * (outside / 90)
     assert {r.limit_ms for r in reqs} == {250.0, 1000.0}
 
 
@@ -40,14 +38,14 @@ def test_replay_sends_on_schedule_and_keeps_order():
 
     async def send(r, policy):
         sent.append((r.t_s, policy))
-        await asyncio.sleep(0.05)                          # slow scheduler: must not delay others
+        await asyncio.sleep(0.05)
         return {"status": "ok", "met_limit": True}
 
     reqs = [Request(0.0, "m", 1000), Request(0.02, "m", 1000), Request(0.10, "m", 250)]
     rows = asyncio.run(replay(reqs, send, "carbon_aware"))
     assert [r["i"] for r in rows] == [0, 1, 2]
     assert all(r["policy"] == "carbon_aware" for r in rows)
-    assert all(r["send_lag_ms"] < 30 for r in rows)         # concurrent, on time
+    assert all(r["send_lag_ms"] < 30 for r in rows)
 
 
 def _row(policy, rep, node, ug, lat, limit, met=True, status="ok"):
@@ -62,10 +60,10 @@ def test_run_metrics():
             {"policy": "p", "repeat": 0, "status": "http_503", "limit_ms": 1000, "met_limit": False}]
     m = run_metrics(rows)
     assert m["requests"] == 4 and m["failed"] == 1
-    assert m["miss_rate"] == 0.5                            # one late + one failed
-    assert m["mean_ug"] == 50                               # served requests only
+    assert m["miss_rate"] == 0.5
+    assert m["mean_ug"] == 50
     assert m["split"] == {"edge1": 2 / 3, "stockholm": 1 / 3}
-    assert m["miss_rate_by_limit"] == {"250": 1.0, "1000": pytest.approx(1 / 3)}   # 2 met, 1 failed
+    assert m["miss_rate_by_limit"] == {"250": 1.0, "1000": pytest.approx(1 / 3)}
 
 
 def test_summary_mean_sd_and_saving():
@@ -95,7 +93,6 @@ def test_compare_charts_render_and_label_layout(tmp_path):
     assert [f.name for f in files] == ["1_carbon_by_policy.png", "2_over_limit.png",
                                        "3_routing_split.png", "4_tradeoff.png"]
     assert all(f.stat().st_size > 10_000 for f in files)
-    # coincident policies share one label; labels never closer than the minimum gap
     groups = _group_points([("a", 0, 80), ("b", 0, 80.5), ("c", 50, 30)], xr=100, yr=150)
     assert [g["names"] for g in groups] == [["a", "b"], ["c"]]
     ys = _spread([40, 41, 42, 100], min_gap=5)

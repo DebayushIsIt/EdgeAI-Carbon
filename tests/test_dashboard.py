@@ -1,5 +1,3 @@
-"""Dashboard queries against a real decision log written by the scheduler (fake nodes)."""
-
 import dataclasses
 import time
 
@@ -33,16 +31,16 @@ def db(settings, tmp_path):
 def test_queries_kpis_and_split(db):
     con = D.connect(db)
     rows = D.recent_requests(con, time.time() - 600)
-    assert len(rows) == 3 and rows[0]["ts"] >= rows[-1]["ts"]            # newest first
-    assert all(r["cloud_only_ug"] for r in rows)                          # us_east_1 reference found
+    assert len(rows) == 3 and rows[0]["ts"] >= rows[-1]["ts"]
+    assert all(r["cloud_only_ug"] for r in rows)
     assert D.policies_seen(con) == ["carbon_aware", "cloud_only"]
     ours = D.recent_requests(con, time.time() - 600, "carbon_aware")
     k = D.kpis(ours)
     assert k["served"] == 2 and k["within_limit"] == 1.0
-    assert 0 < k["saving_vs_cloud_only"] < 1                              # edge is cleaner than us-east-1
+    assert 0 < k["saving_vs_cloud_only"] < 1
     assert D.kpis(D.recent_requests(con, time.time() - 600, "cloud_only"))["saving_vs_cloud_only"] < 0.2
     assert sum(D.routing_split(rows).values()) == 3
-    assert D.recent_requests(con, time.time() + 60) == []                 # window filter
+    assert D.recent_requests(con, time.time() + 60) == []
     con.close()
 
 

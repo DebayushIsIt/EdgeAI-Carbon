@@ -1,26 +1,3 @@
-"""Benchmark one node's service time and network overhead from the laptop.
-
-    python scripts/bench_node.py --model mobilenetv2 -n 100
-    python scripts/bench_node.py --host 127.0.0.1 --port 8001 --node edge2
-
-Sends the sample image sequentially (queue always empty), after a warm-up, and
-reports per request:
-  service_ms  measured on the node: decode + preprocess + inference + postprocess
-  infer_ms    the model call alone
-  e2e_ms      wall time seen by the laptop
-  net_ms      e2e - service: upload + HTTP + RTT, i.e. the scheduler's `rtt` term
-Writes the raw samples and a summary (with runtime, precision, threads, connection)
-to measurements/<node>_<model>_<timestamp>.json.
-
-Run it FROM THE MACHINE THAT RUNS THE SCHEDULER, against the node's address as the
-scheduler reaches it; net_ms is only meaningful along that path.
-
-Connections are reused by default, as the scheduler's httpx client does. Before
-2026-11-18 every request opened a new connection, so older net_ms values include a
-TCP handshake + slow start per request (~5x the netem delay on the cloud nodes).
-Use --new-connection to reproduce that, and --gap to add idle time between requests.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -56,13 +33,6 @@ def summary(xs: list[float]) -> dict:
 
 
 class Client:
-    """POSTs the image to /infer.
-
-    reuse=True  keeps one TCP connection open across requests, like the scheduler's
-                httpx client does. This is the default: it measures what the scheduler sees.
-    reuse=False opens a new connection per request (TCP handshake + slow start every
-                time), which inflates net_ms by several round trips on high-delay links.
-    """
 
     def __init__(self, host: str, port: int, reuse: bool = True) -> None:
         self.host, self.port, self.reuse = host, port, reuse
@@ -91,7 +61,7 @@ class Client:
                 self.conn = None
                 if retry:
                     raise
-                t0 = time.perf_counter()           # don't count the dead connection
+                t0 = time.perf_counter()
         if r.status != 200:
             raise RuntimeError(f"HTTP {r.status}: {raw[:200]!r}")
         return json.loads(raw), (time.perf_counter() - t0) * 1000

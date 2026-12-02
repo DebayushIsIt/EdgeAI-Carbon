@@ -1,31 +1,18 @@
-"""Grid carbon intensity with a fallback chain that never stops routing.
-
-cache (< ttl) -> live fetch -> last known value (stale, age logged) -> static default
-
-Two rules keep a slow or dead carbon API from stalling the scheduler:
-- Back-off: after a failed fetch, a zone isn't fetched again for `retry_after_s`;
-  reads return the last known value (stale) or the default meanwhile.
-- Background mode (`background=True`, what the scheduler uses): `get()` never touches
-  the network. A background task calls `fetch` off the event loop for zones that
-  `needs_refresh()` and stores the result with `record_success` / `record_failure`.
-  Inline mode (the default) fetches inside `get()`, for scripts and tests.
-"""
-
 from __future__ import annotations
 
 import time
 from dataclasses import dataclass
 from typing import Callable
 
-Fetcher = Callable[[str], float]      # zone -> gCO2/kWh, raises on any failure
+Fetcher = Callable[[str], float]
 
 
 @dataclass(frozen=True)
 class CIReading:
     zone: str
     g_per_kwh: float
-    tier: str                 # "cache" | "live" | "stale" | "default"
-    age_s: float | None       # seconds since the value was fetched; None for default
+    tier: str
+    age_s: float | None
 
 
 class CarbonIntensityProvider:
@@ -44,13 +31,11 @@ class CarbonIntensityProvider:
         self._clock = clock
         self._retry_after = retry_after_s
         self.background = background
-        self._last: dict[str, tuple[float, float]] = {}    # zone -> (value, fetched_at)
-        self._failed_at: dict[str, float] = {}              # zone -> time of last failed fetch
-        self.fetch_calls = 0                                # for tests and /carbon
+        self._last: dict[str, tuple[float, float]] = {}
+        self._failed_at: dict[str, float] = {}
+        self.fetch_calls = 0
 
-    # ------------------------------------------------------------ refresh bookkeeping
     def needs_refresh(self, zone: str) -> bool:
-        """True if the zone has no fresh value and isn't inside its failure back-off."""
         now = self._clock()
         last = self._last.get(zone)
         if last and now - last[1] < self._ttl:
@@ -66,7 +51,6 @@ class CarbonIntensityProvider:
         self._failed_at[zone] = self._clock()
 
     def refresh(self, zone: str) -> bool:
-        """Fetch now (blocking) if due. True if a new value was stored."""
         if not self.needs_refresh(zone):
             return False
         self.fetch_calls += 1
@@ -78,9 +62,7 @@ class CarbonIntensityProvider:
         self.record_success(zone, value)
         return True
 
-    # ------------------------------------------------------------ reads
     def read(self, zone: str) -> CIReading:
-        """What we know right now, without fetching: cache / stale / default."""
         now = self._clock()
         last = self._last.get(zone)
         if last:
@@ -108,13 +90,10 @@ class CarbonIntensityProvider:
 
 
 def static_fetcher(values: dict[str, float]) -> Fetcher:
-    """Mock provider for tests and offline runs: fixed values, KeyError if unknown."""
     def fetch(zone: str) -> float:
         return values[zone]
     return fetch
 
-
-# ---------------------------------------------------------------- Electricity Maps
 
 EM_API_URL = "https://api.electricitymap.org/v3"
 EM_KEY_ENV = "ELECTRICITY_MAPS_API_KEY"
@@ -126,13 +105,6 @@ def electricity_maps_fetcher(
     timeout_s: float = 5.0,
     opener: Callable | None = None,
 ) -> Fetcher:
-    """Live grid intensity from Electricity Maps (v3 `carbon-intensity/latest`).
-
-    Returns gCO2eq/kWh for a zone key such as "SE-SE3". Raises on any problem
-    (network, HTTP error, bad key, zone not in the plan, missing value), so the
-    provider falls back to the last known value or the static default.
-    `opener` replaces urllib.request.urlopen in tests.
-    """
     import json
     import urllib.parse
     import urllib.request
@@ -153,8 +125,6 @@ def electricity_maps_fetcher(
 
 
 def make_provider(settings, api_key: str | None = None) -> CarbonIntensityProvider:
-    """Provider for the running scheduler: live Electricity Maps when a key is set
-    (ELECTRICITY_MAPS_API_KEY in .env), otherwise the static defaults only."""
     import os
 
     key = api_key if api_key is not None else os.environ.get(EM_KEY_ENV, "").strip()

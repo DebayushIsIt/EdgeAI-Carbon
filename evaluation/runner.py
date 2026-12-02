@@ -1,13 +1,3 @@
-"""Replay a workload against the scheduler API, once per policy (guide 2.6 step 4).
-
-Fairness rules:
-- every policy in a repeat gets the identical request list (same seed);
-- POST /reset before each policy, so learned estimates and policy memory start equal;
-- the policy order is shuffled per repeat, so slow drift (hotspot load, time of day)
-  doesn't always hit the same policy;
-- a cooldown between policies lets queues drain.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -30,7 +20,6 @@ Send = Callable[[Request, str], Awaitable[dict]]
 
 
 async def replay(requests: list[Request], send: Send, policy: str) -> list[dict]:
-    """Send each request at its scheduled time (concurrently), return one row each."""
     loop = asyncio.get_running_loop()
     start = loop.time()
 
@@ -79,7 +68,7 @@ def _git_commit() -> str | None:
 
 
 async def _reset(client: httpx.AsyncClient, base_url: str) -> None:
-    for _ in range(60):                                   # wait for in-flight tasks to finish
+    for _ in range(60):
         r = await client.post(f"{base_url}/reset")
         if r.status_code == 200:
             return

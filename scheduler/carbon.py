@@ -1,13 +1,3 @@
-"""Per-task carbon model (guide section 2.4).
-
-E_compute = (P_active - P_idle) * service_time * k          [J]   k = PUE or wall-plug factor
-E_network = size_GB * network_kWh_per_GB * 3.6e6            [J]
-CI_path   = (CI_origin + CI_node) / 2                       [g/kWh]
-G         = (E_compute * CI_node + E_network * CI_path) / 3.6   [µg]
-
-Dividing J * g/kWh by 3.6 gives µg directly (3.6e6 J/kWh and 1e6 µg/g cancel).
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
