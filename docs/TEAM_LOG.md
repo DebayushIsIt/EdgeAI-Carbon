@@ -9,6 +9,7 @@ Newest entries first. Each entry gives the date, who made it, what changed, and 
 
 Things waiting on someone. Remove an item, in the same commit, when it's done.
 
+- **Debayush:** run `git remote set-url origin https://github.com/Suryansh-Mittal/EdgeAI-private.git` in your clone (repos renamed 2026-12-02). Remove this item when done.
 - **Debayush:** branches `cloud-nodes`, `node-wait-ms` and `electricity-maps` are merged and deleted on GitHub. Start new work from `main` (`git fetch --prune`, then delete the local copies with `git branch -d`). Remove this item when done.
 - **Suryansh:** model the shared network link in bursts (same evaluation, finding 2). The latency model counts the node's CPU queue but not uploads competing for one Wi-Fi link. Plan: count in-flight bytes per link (all of Debayush's nodes share one) and add a bandwidth term. Could also be presented as a stated limitation.
 - **Both:** don't change the running nodes (re-tune, rebuild, recreate, heavy jobs on the Docker laptop) while an evaluation run is in progress. Suryansh announces each run in this list with its start time before starting; Debayush logs node changes here before making them.
@@ -18,6 +19,11 @@ Things waiting on someone. Remove an item, in the same commit, when it's done.
 - **Suryansh:** review the `strip-comments` PR (all comments and docstrings removed from code files, runbook Part D line numbers updated). Merge it before the demo only if you're happy with the code tour without docstrings.
 
 ## 2026-12-02
+
+### Suryansh: repos renamed; the public one is now `EdgeAI`
+- On GitHub, the working repo is renamed `EdgeAI` → `EdgeAI-private` (still private, PRs #1–4 and all branches kept), and the public copy `EdgeAI-Carbon` → `EdgeAI`. Public link: https://github.com/Suryansh-Mittal/EdgeAI. Commits there use GitHub noreply emails.
+- Keep working in `EdgeAI-private`; Suryansh refreshes the public repo from its `main`. `docs/demo_startup.md` A1/A4 updated.
+- **Debayush:** point your clone at the private repo: `git remote set-url origin https://github.com/Suryansh-Mittal/EdgeAI-private.git`. The old URL now opens the public repo, and pushes there would bypass the cleanup.
 
 ### Suryansh: PR #4 merged; public copy of the repo
 - Merged PR #4 (strip-comments): no comments or docstrings in the code. 82 tests pass.
